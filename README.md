@@ -4,6 +4,8 @@
 
 SpeedTest by OpenSpeedTest™ is a Free and Open-Source HTML5 Network Performance Estimation Tool Written in Vanilla Javascript and only uses built-in Web APIs like `XMLHttpRequest` `(XHR)`, `HTML`, `CSS`, `JS`, & `SVG`. No Third-Party frameworks or libraries are Required. All we need is a static web server like `NGINX`. I started this project in 2011 and moved to OpenSpeedTest.com dedicated Project/Domain Name in 2013.
 
+> **Android y Android TV:** este fork incluye una app nativa (teléfono + TV, compatible con control remoto) en [`Source-Code/`](Source-Code/README.md). Los APK compilados quedan en `Releases/`. En este fork, la web original (`index.html`, `assets/`, `downloading`, `upload`) está en [`Source-Code/web/`](Source-Code/web/).
+
 ---
 Just launched: OpenPacketLoss. Check it out!
 

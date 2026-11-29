@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pantallas anchas (TV / tablet): márgenes amplios y texto legible a distancia. -->
+    <dimen name="page_padding_h">48dp</dimen>
+    <dimen name="page_padding_v">12dp</dimen>
+    <dimen name="title_size">30sp</dimen>
+    <dimen name="body_size">18sp</dimen>
+    <dimen name="button_text">20sp</dimen>
+    <dimen name="url_size">28sp</dimen>
+    <dimen name="brand_icon">32dp</dimen>
+    <dimen name="brand_text">18sp</dimen>
+</resources>

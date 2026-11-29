@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_internet">Internet</string>
+    <string name="tab_server">Servidor</string>
+    <string name="tab_devices">Dispositivos</string>
+
+    <!-- Internet -->
+    <string name="start_test_full">Iniciar prueba</string>
+    <string name="stop_test">Detener prueba</string>
+    <string name="run_again">Repetir prueba</string>
+    <string name="test_hint_tv">OK: iniciar o detener la prueba · Atrás: detener · Izquierda: menú</string>
+    <string name="server_label">Servidor: %1$s</string>
+    <string name="server_internet">Cloudflare</string>
+    <string name="change_server">Cambiar servidor</string>
+    <string name="error_no_internet">Este dispositivo no tiene conexión a internet.</string>
+
+    <!-- Entre dispositivos -->
+    <string name="section_devices">Entre dispositivos</string>
+    <string name="devices_desc">Mide la velocidad entre este dispositivo y otro de tu red local (WiFi o Ethernet).</string>
+    <string name="discovery_searching">Buscando servidores OpenSpeedTest en tu red…</string>
+    <string name="discovery_none">No se encontraron servidores automáticamente. Activa el modo servidor en otro dispositivo o escribe una dirección.</string>
+    <string name="discovery_found">Servidores disponibles en tu red:</string>
+    <string name="discovery_unavailable">La búsqueda automática no está disponible en esta red.</string>
+    <string name="remove_recent">Quitar de recientes</string>
+    <string name="manual_server">O escribe la dirección del servidor:</string>
+    <string name="start_test">Medir</string>
+    <string name="own_device_error">Esa es la dirección de este mismo dispositivo. Para medir tu red, elige otro equipo.</string>
+    <string name="invalid_address">Escribe una dirección válida, por ejemplo 192.168.1.10:3000</string>
+
+    <!-- Modo servidor -->
+    <string name="section_server">Modo servidor</string>
+    <string name="server_mode_desc">Convierte este dispositivo en servidor de pruebas para que otros equipos de tu red (PC, teléfono, TV) midan contra él.</string>
+    <string name="start_server">Iniciar servidor</string>
+    <string name="stop_server">Detener servidor</string>
+    <string name="server_stopped">Servidor detenido</string>
+    <plurals name="server_stopped_idle">
+        <item quantity="one">Servidor detenido tras %1$d minuto sin actividad</item>
+        <item quantity="other">Servidor detenido tras %1$d minutos sin actividad</item>
+        <item quantity="many">Servidor detenido tras %1$d minutos sin actividad</item>
+    </plurals>
+    <string name="server_starting">Iniciando servidor…</string>
+    <string name="server_running">Servidor activo</string>
+    <string name="server_failed">No se pudo iniciar el servidor: %1$s</string>
+    <string name="server_no_network">Sin conexión de red. Conecta este dispositivo a WiFi o Ethernet.</string>
+    <string name="server_open_this">En otro dispositivo de la misma red, abre esta dirección en el navegador:</string>
+    <string name="server_app_hint">O abre esta app en el otro dispositivo: el servidor aparecerá solo en la pestaña Dispositivos.</string>
+    <string name="server_advertise_failed">No se pudo anunciar este dispositivo en la red, así que no aparecerá solo en la app de los otros equipos. Escribe allí la dirección de arriba.</string>
+    <string name="server_stats">Conexiones activas: %1$d\nEnviado: %2$s · Recibido: %3$s</string>
+    <plurals name="server_background_note">
+        <item quantity="one">El servidor sigue activo aunque cambies de pestaña o salgas de la app, y se apaga solo tras %1$d minuto sin actividad. Detenlo aquí o desde la notificación.</item>
+        <item quantity="other">El servidor sigue activo aunque cambies de pestaña o salgas de la app, y se apaga solo tras %1$d minutos sin actividad. Detenlo aquí o desde la notificación.</item>
+        <item quantity="many">El servidor sigue activo aunque cambies de pestaña o salgas de la app, y se apaga solo tras %1$d minutos sin actividad. Detenlo aquí o desde la notificación.</item>
+    </plurals>
+    <string name="notif_channel">Modo servidor</string>
+    <string name="notif_running">Servidor activo en %1$s</string>
+
+    <string name="error_title">No se pudo conectar</string>
+    <string name="retry">Reintentar</string>
+
+    <string name="credits_name">SpeedTest de OpenSpeedTest™</string>
+    <string name="credits_is">" es un software "</string>
+    <string name="credits_oss">libre y de código abierto</string>
+    <string name="credits_end">" para medir la velocidad de la red."</string>
+</resources>

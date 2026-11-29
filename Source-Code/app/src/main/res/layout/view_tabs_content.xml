@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contenido de las tres pestañas; solo una está visible a la vez. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <include
+        android:id="@+id/tabInternet"
+        layout="@layout/view_speedtest" />
+    <include
+        android:id="@+id/tabServer"
+        layout="@layout/tab_server"
+        android:visibility="gone" />
+    <include
+        android:id="@+id/tabDevices"
+        layout="@layout/tab_devices"
+        android:visibility="gone" />
+</merge>

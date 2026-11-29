@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">OpenSpeedTest</string>
+
+    <string name="tab_internet">Internet</string>
+    <string name="tab_server">Server</string>
+    <string name="tab_devices">Devices</string>
+
+    <!-- Internet -->
+    <string name="start_test_full">Start test</string>
+    <string name="stop_test">Stop test</string>
+    <string name="run_again">Run test again</string>
+    <string name="test_hint_tv">OK: start or stop the test · Back: stop · Left: menu</string>
+    <string name="server_label">Server: %1$s</string>
+    <string name="server_internet">Cloudflare</string>
+    <string name="change_server">Change server</string>
+    <string name="error_no_internet">This device has no internet connection.</string>
+
+    <!-- Between devices -->
+    <string name="section_devices">Between devices</string>
+    <string name="devices_desc">Measure the speed between this device and another one on your local network (Wi-Fi or Ethernet).</string>
+    <string name="discovery_searching">Looking for OpenSpeedTest servers on your network…</string>
+    <string name="discovery_none">No servers found automatically. Start server mode on another device or enter an address.</string>
+    <string name="discovery_found">Servers available on your network:</string>
+    <string name="discovery_unavailable">Automatic discovery is not available on this network.</string>
+    <string name="remove_recent">Remove from recents</string>
+    <string name="manual_server">Or enter the server address:</string>
+    <string name="server_hint" translatable="false">192.168.1.10:3000</string>
+    <string name="start_test">Test</string>
+    <string name="own_device_error">That\'s the address of this same device. To measure your network, choose another device.</string>
+    <string name="invalid_address">Enter a valid address, for example 192.168.1.10:3000</string>
+
+    <!-- Server mode -->
+    <string name="section_server">Server mode</string>
+    <string name="server_mode_desc">Turn this device into a speed test server so other devices on your network (PC, phone, TV) can test against it.</string>
+    <string name="start_server">Start server</string>
+    <string name="stop_server">Stop server</string>
+    <string name="server_stopped">Server stopped</string>
+    <plurals name="server_stopped_idle">
+        <item quantity="one">Server stopped after %1$d minute of inactivity</item>
+        <item quantity="other">Server stopped after %1$d minutes of inactivity</item>
+    </plurals>
+    <string name="server_starting">Starting server…</string>
+    <string name="server_running">Server running</string>
+    <string name="server_failed">Could not start the server: %1$s</string>
+    <string name="server_no_network">No network connection. Connect this device to Wi-Fi or Ethernet.</string>
+    <string name="server_open_this">On another device on the same network, open this address in a browser:</string>
+    <string name="server_app_hint">Or open this app on the other device: the server will appear in the Devices tab automatically.</string>
+    <string name="server_advertise_failed">This device couldn\'t announce itself on the network, so it won\'t appear on its own in the app on other devices. Type the address above there.</string>
+    <string name="server_stats">Active connections: %1$d\nSent: %2$s · Received: %3$s</string>
+    <plurals name="server_background_note">
+        <item quantity="one">The server keeps running when you switch tabs or leave the app, and turns off by itself after %1$d minute without activity. Stop it here or from the notification.</item>
+        <item quantity="other">The server keeps running when you switch tabs or leave the app, and turns off by itself after %1$d minutes without activity. Stop it here or from the notification.</item>
+    </plurals>
+    <string name="notif_channel">Server mode</string>
+    <string name="notif_running">Server running at %1$s</string>
+
+    <string name="error_title">Could not connect</string>
+    <string name="retry">Retry</string>
+
+    <string name="credits_name">SpeedTest by OpenSpeedTest™</string>
+    <string name="credits_is">" is a Free and "</string>
+    <string name="credits_oss">Open-Source HTML5 Network Speed Test</string>
+    <string name="credits_end">" Software."</string>
+</resources>

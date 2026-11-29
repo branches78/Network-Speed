@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FF101826</color>
+    <color name="surface">#FF1B2638</color>
+    <color name="surface_focused">#FF24324A</color>
+    <color name="nav_bg">#FF101826</color>
+    <color name="nav_idle">#FF7D8AA3</color>
+    <color name="accent">#FF3DA6FF</color>
+    <color name="text">#FFF2F5F9</color>
+    <color name="text_dim">#FFA9B6C8</color>
+    <color name="ok">#FF4CD08A</color>
+    <color name="error">#FFFF6B6B</color>
+</resources>

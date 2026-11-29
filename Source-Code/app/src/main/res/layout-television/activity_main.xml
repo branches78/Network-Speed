@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV: riel lateral con las pestañas centradas verticalmente y el logo abajo a la izquierda. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:layout_width="@dimen/rail_width"
+        android:layout_height="match_parent"
+        android:background="@color/nav_bg"
+        android:paddingStart="@dimen/tv_safe_h"
+        android:paddingTop="@dimen/tv_safe_v"
+        android:paddingEnd="16dp"
+        android:paddingBottom="@dimen/tv_safe_v">
+
+        <LinearLayout
+            android:id="@+id/nav"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/navInternet"
+                style="@style/NavItem.Tv"
+                android:drawableStart="@drawable/ic_tab_internet"
+                android:text="@string/tab_internet" />
+
+            <TextView
+                android:id="@+id/navServer"
+                style="@style/NavItem.Tv"
+                android:drawableStart="@drawable/ic_tab_server"
+                android:text="@string/tab_server" />
+
+            <TextView
+                android:id="@+id/navDevices"
+                style="@style/NavItem.Tv"
+                android:drawableStart="@drawable/ic_tab_devices"
+                android:text="@string/tab_devices" />
+        </LinearLayout>
+
+        <include
+            layout="@layout/view_brand"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/content"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:paddingStart="0dp"
+        android:paddingTop="@dimen/tv_safe_v"
+        android:paddingEnd="@dimen/tv_safe_h"
+        android:paddingBottom="@dimen/tv_safe_v">
+
+        <include layout="@layout/view_tabs_content" />
+    </FrameLayout>
+</LinearLayout>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/BigButton"
+    android:drawableStart="@drawable/ic_tab_devices"
+    android:drawablePadding="14dp"
+    android:drawableTint="@color/accent"
+    android:ellipsize="end"
+    android:singleLine="true" />

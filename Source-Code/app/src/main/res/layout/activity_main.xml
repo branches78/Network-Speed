@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Teléfono: logo centrado bajo la cámara, contenido y barra de pestañas abajo. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include
+        layout="@layout/view_brand"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="6dp" />
+
+    <FrameLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <include layout="@layout/view_tabs_content" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/nav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/nav_bg"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:id="@+id/navInternet"
+            style="@style/NavItem"
+            android:drawableTop="@drawable/ic_tab_internet"
+            android:text="@string/tab_internet" />
+
+        <TextView
+            android:id="@+id/navServer"
+            style="@style/NavItem"
+            android:drawableTop="@drawable/ic_tab_server"
+            android:text="@string/tab_server" />
+
+        <TextView
+            android:id="@+id/navDevices"
+            style="@style/NavItem"
+            android:drawableTop="@drawable/ic_tab_devices"
+            android:text="@string/tab_devices" />
+    </LinearLayout>
+</LinearLayout>
