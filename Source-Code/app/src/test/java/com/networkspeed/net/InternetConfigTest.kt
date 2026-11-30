@@ -1,4 +1,4 @@
-package com.branches78.openspeedtest
+package com.networkspeed.net
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

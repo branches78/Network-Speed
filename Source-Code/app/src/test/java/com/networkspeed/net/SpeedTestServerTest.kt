@@ -1,4 +1,4 @@
-package com.branches78.openspeedtest
+package com.networkspeed.net
 
 import org.junit.After
 import org.junit.Assert.assertEquals

@@ -1,4 +1,4 @@
-package com.branches78.openspeedtest
+package com.networkspeed.net
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -208,7 +208,7 @@ class ServerService : Service() {
         wifiLock = runCatching { wifi.createWifiLock(mode, "ost-server").apply { setReferenceCounted(false); acquire() } }.getOrNull()
         val power = getSystemService(POWER_SERVICE) as PowerManager
         wakeLock = runCatching {
-            power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "openspeedtest:server").apply { setReferenceCounted(false); acquire() }
+            power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "networkspeed:server").apply { setReferenceCounted(false); acquire() }
         }.getOrNull()
     }
 
@@ -222,7 +222,7 @@ class ServerService : Service() {
     companion object {
         private const val CHANNEL_ID = "server"
         private const val NOTIFICATION_ID = 1
-        private const val ACTION_STOP = "com.branches78.openspeedtest.STOP_SERVER"
+        private const val ACTION_STOP = "com.networkspeed.net.STOP_SERVER"
 
         /** Servicio en marcha (o null). Solo se lee y escribe en el hilo principal. */
         var current: ServerService? = null

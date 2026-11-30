@@ -1,4 +1,4 @@
-package com.branches78.openspeedtest
+package com.networkspeed.net
 
 import android.content.Context
 import android.net.nsd.NsdManager

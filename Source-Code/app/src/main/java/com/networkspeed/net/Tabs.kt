@@ -1,4 +1,4 @@
-package com.branches78.openspeedtest
+package com.networkspeed.net
 
 import android.app.AlertDialog
 import android.graphics.Typeface

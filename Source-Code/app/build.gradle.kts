@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.branches78.openspeedtest"
+    namespace = "com.networkspeed.net"
     compileSdk = 36
 
     defaultConfig {

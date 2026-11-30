@@ -16,7 +16,7 @@ Tres pestañas (abajo en el teléfono; en un riel lateral en la TV):
 
 En las dos pruebas, un mismo botón bajo el medidor cambia de "Iniciar prueba" a "Detener prueba" y, al terminar, a "Repetir prueba". Debajo de la tarjeta de ping se indica el servidor, y abajo se muestran los créditos de OpenSpeedTest (en el idioma de la app). Si se sale de la app o se cambia de pestaña, una prueba en curso se detiene.
 
-La web (`web/index.html` + `web/assets/`) se copia al APK al compilar, así que no hay archivos duplicados. La misma carpeta `web/` sirve para montar OpenSpeedTest en NGINX o Docker sin la app.
+La web (`web/index.html` + `web/assets/`) se copia al APK al compilar, así que no hay archivos duplicados. La misma carpeta `web/` sirve para montar OpenSpeedTest en NGINX o Docker sin la app (ver su [README original](web/README.md)).
 
 ### Control remoto
 
@@ -32,7 +32,7 @@ La web (`web/index.html` + `web/assets/`) se copia al APK al compilar, así que 
 
 ```
 Source-Code/
-  app/src/main/java/com/branches78/openspeedtest/
+  app/src/main/java/com/networkspeed/net/
     MainActivity.kt      pestañas, márgenes de cámara/barras, teclas del remoto
     Tabs.kt              las tres pestañas (Internet, Servidor, Dispositivos)
     InternetTest.kt      web del APK, servidores de Cloudflare, ajustes de la página y del medidor
