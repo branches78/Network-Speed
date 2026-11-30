@@ -165,15 +165,10 @@ class ServerService : Service() {
     private fun notificationManager() = getSystemService(NotificationManager::class.java)
 
     private fun buildNotification(text: String): Notification {
-        val builder = if (Build.VERSION.SDK_INT >= 26) {
-            notificationManager().createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, getString(R.string.notif_channel), NotificationManager.IMPORTANCE_LOW)
-            )
-            Notification.Builder(this, CHANNEL_ID)
-        } else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(this)
-        }
+        notificationManager().createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, getString(R.string.notif_channel), NotificationManager.IMPORTANCE_LOW)
+        )
+        val builder = Notification.Builder(this, CHANNEL_ID)
         val open = PendingIntent.getActivity(
             this, 0,
             Intent(this, MainActivity::class.java)
@@ -201,11 +196,9 @@ class ServerService : Service() {
 
     // --- Recursos ---------------------------------------------------------------------------------
 
-    @Suppress("DEPRECATION")
     private fun acquireLocks() {
         val wifi = applicationContext.getSystemService(WIFI_SERVICE) as WifiManager
-        val mode = if (Build.VERSION.SDK_INT >= 29) WifiManager.WIFI_MODE_FULL_LOW_LATENCY else WifiManager.WIFI_MODE_FULL_HIGH_PERF
-        wifiLock = runCatching { wifi.createWifiLock(mode, "ost-server").apply { setReferenceCounted(false); acquire() } }.getOrNull()
+        wifiLock = runCatching { wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "ost-server").apply { setReferenceCounted(false); acquire() } }.getOrNull()
         val power = getSystemService(POWER_SERVICE) as PowerManager
         wakeLock = runCatching {
             power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "networkspeed:server").apply { setReferenceCounted(false); acquire() }
@@ -245,7 +238,7 @@ class ServerService : Service() {
             lastError = null
             stoppedForInactivity = false
             val intent = Intent(context, ServerService::class.java)
-            if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent) else context.startService(intent)
+            context.startForegroundService(intent)
         }
 
         fun stop(context: Context) {

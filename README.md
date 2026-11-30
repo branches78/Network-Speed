@@ -23,7 +23,7 @@ Otras características:
 - Interfaz en español e inglés, según el idioma del sistema.
 - En la TV: menú lateral con navegación por flechas, un único botón de iniciar, detener o repetir, y **Atrás** detiene la prueba en curso.
 - Sin anuncios, sin cuentas y sin recopilar datos: los resultados no salen del dispositivo.
-- Requiere Android 6.0 o superior.
+- Requiere Android 10 o superior.
 
 ## Descarga
 

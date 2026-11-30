@@ -1,6 +1,6 @@
 # Network Speed para Android y Android TV
 
-Una sola app (un solo APK) para teléfonos y Android TV / Google TV, que se puede usar entera con el control remoto. Identificador: `com.networkspeed.net`.
+Una sola app (un solo APK) para teléfonos y Android TV / Google TV, que se puede usar entera con el control remoto. Identificador: `com.networkspeed.net`. Requiere Android 10 (API 29) o superior.
 
 La prueba usa el motor y la interfaz web de [SpeedTest by OpenSpeedTest™](https://github.com/openspeedtest/Speed-Test) (licencia MIT). Dentro de la app, el medidor no muestra el logo ni el nombre de OpenSpeedTest (se ve su escala desde el inicio), y el pie de la prueba conserva los créditos de OpenSpeedTest. "OpenSpeedTest" es una marca de sus autores.
 
