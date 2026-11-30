@@ -212,7 +212,9 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
             val enter = event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
             if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_DONE || enter) {
                 stopEditing()
-                startManual(); true
+                // Igual que el botón Medir: sin dirección escrita no hace nada.
+                if (manualGo.isEnabled) startManual()
+                true
             } else false
         }
         if (isTv) {
@@ -221,7 +223,21 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
             serverInput.isCursorVisible = false
             serverInput.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) stopEditing() }
         }
+        // Medir queda desactivado (y sin foco del control remoto) mientras no haya una dirección.
+        serverInput.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) = updateManualGo()
+        })
         recents.list().firstOrNull { !isOwn(it) }?.let { serverInput.setText(Util.displayHost(it)) }
+        updateManualGo()
+    }
+
+    private fun updateManualGo() {
+        val hasAddress = serverInput.text.isNotBlank()
+        manualGo.isEnabled = hasAddress
+        manualGo.isFocusable = hasAddress
+        manualGo.alpha = if (hasAddress) 1f else 0.4f
     }
 
     override val speedTest: SpeedTestView? get() = if (testVisible) test else null
@@ -305,7 +321,8 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
                 true
             }
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                if (down) manualGo.requestFocus()
+                // Medir solo recibe el foco si está activo (hay una dirección escrita).
+                if (down) activity.moveFocus(manualGo, View.FOCUS_RIGHT)
                 true
             }
             KeyEvent.KEYCODE_DPAD_LEFT -> {

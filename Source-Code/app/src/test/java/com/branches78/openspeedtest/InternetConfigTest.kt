@@ -46,4 +46,26 @@ class InternetConfigTest {
         assertFalse(page.contains("speed.cloudflare.com"))
         assertTrue(page.contains(PageTweaks.JS + "</script>\n</body>"))
     }
+
+    private fun web(path: String) = File(System.getProperty("webRoot") ?: "../web", path).readText()
+
+    @Test
+    fun meterCenterStaysEmptyAfterTest() {
+        // Al terminar, el motor ya no escribe "OpenSpeedTest™" en el centro del medidor.
+        val js = web("assets/js/app-2.5.4.min.js")
+        val original = "fb=Ba+" + '"' + "\\u2122" + '"'
+        assertTrue(js.contains(original))
+        val engine = EngineText.patchEngine(js)
+        assertFalse(engine.contains(original))
+        assertTrue(engine.contains("fb=" + '"' + '"'))
+    }
+
+    @Test
+    fun meterShowsScaleFromTheStart() {
+        // Sin la intro (aro azul + logo): el medidor con su escala se ve desde el inicio.
+        val patched = InternetConfig.injectTweaks(index, PageTweaks.script("Iniciar prueba", "Detener prueba", "Repetir prueba"))
+        assertTrue(patched.contains("#intro-Desk,#intro-Mob{display:none!important}"))
+        assertTrue(patched.contains("#UI-Desk,#UI-Mob{display:block!important;opacity:1!important}"))
+        assertTrue(index.contains("id=" + '"' + "OpenSpeedTest-UI" + '"'))
+    }
 }

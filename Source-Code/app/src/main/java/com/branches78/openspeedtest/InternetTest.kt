@@ -8,6 +8,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import java.io.ByteArrayInputStream
 import java.io.IOException
+import java.io.InputStream
 
 /**
  * Prueba de velocidad de internet con el mismo motor e interfaz web de OpenSpeedTest.
@@ -52,11 +53,15 @@ object InternetConfig {
      * oscuro la página se ve un momento casi negra (su tema oscuro) hasta que corre el script del final.
      * También oculta la gráfica de relleno que trae app.svg en Download/Upload (puntos fijos que
      * parecen un test ya hecho); el motor la borra y dibuja la real al medir, y esa no se oculta.
+     * Y muestra desde el inicio el medidor con su escala (grupo UI-*) en lugar de la intro de la página
+     * (aro azul con el logo de OpenSpeedTest, grupo intro-*), que el motor solo cambiaba al empezar.
      */
     private const val EARLY_STYLE = "<style>html,body{background-color:#101826!important}" +
         ".Cards{fill:#1B2638!important}.main-Gaugebg{stroke:#1B2638!important}" +
         "#graphc1>polygon[points^=\"0,50 0.00,16.91 3.51,43.13 \"]," +
-        "#graphc2>polygon[points^=\"0,50 0.00,16.91 3.51,43.13 \"]{display:none}</style>"
+        "#graphc2>polygon[points^=\"0,50 0.00,16.91 3.51,43.13 \"]{display:none}" +
+        "#intro-Desk,#intro-Mob{display:none!important}" +
+        "#UI-Desk,#UI-Mob{display:block!important;opacity:1!important}</style>"
 
     /**
      * Añade los colores de la app al <head> y [tweaksScript] al final de la página (también para
@@ -171,7 +176,7 @@ var XL='http://www.w3.org/1999/xlink';
 var GEO={startButtonDesk:['UI-Desk',64.6,291.4,168,42],startButtonMob:['UI-Mob',76.6,260,144,36]};
 var autoRun=location.search.toLowerCase().indexOf('run')>=0;
 var state=autoRun?'running':'idle';
-var ready=false,focused=false,placed=false,notified=false;
+var ready=false,focused=false,placed=false,notified=false,allDone=false;
 function app(m){if(window.OSTApp&&window.OSTApp[m])window.OSTApp[m]();}
 function label(t){var s=document.getElementById('playButton');if(!s)return;var x=s.querySelector('text');if(x)x.textContent=t;}
 function hideProgress(){
@@ -192,6 +197,15 @@ b.setAttribute('x',g[1]);b.setAttribute('y',g[2]);b.setAttribute('width',g[3]);b
 b.setAttribute('tabindex','0');b.setAttribute('class','startButton ostBtn');b.addEventListener('click',onButton);});
 document.addEventListener('keypress',function(e){if(e.key==='Enter')start();},true);
 hideProgress();
+// La intro está oculta: el botón pasa ya al grupo del medidor y el centro empieza sin "...".
+place();
+var o=document.getElementById('oDoLiveSpeed');if(o&&state==='idle'&&o.textContent==='...')o.textContent='';
+// El motor escribe "All done" varias veces al cerrar la prueba: se borra en cuanto aparece (antes
+// de dibujarse) y se recuerda que terminó.
+var st0=document.getElementById('oDoLiveStatus');
+if(st0&&window.MutationObserver)new MutationObserver(function(){
+if((st0.textContent||'').indexOf('All done')>=0){allDone=true;st0.textContent='';}
+}).observe(st0,{childList:true,characterData:true,subtree:true});
 server();
 return true;}
 function credits(){var c=document.querySelector('.Credits');if(!c||!L.cr||L.cr.length!==4)return;
@@ -224,7 +238,8 @@ if(!ready)return;
 if(!focused)focused=focusVisible();
 var s=document.getElementById('oDoLiveStatus');var t=s?(s.textContent||''):'';
 if(state==='idle'&&t)start();
-if(state!=='done'&&(t.indexOf('All done')>=0||t.indexOf('Check your network')>=0)){
+if(t.indexOf('All done')>=0){allDone=true;s.textContent='';t='';}
+if(state!=='done'&&(allDone||t.indexOf('Check your network')>=0)){
 state='done';label(L.again);place();focusVisible();app('finished');return;}
 if(state==='running'){
 if(!notified){notified=true;app('started');}
@@ -250,7 +265,7 @@ object LocalWeb {
                 val html = context.assets.open(path).use { it.readBytes().decodeToString() }
                 ByteArrayInputStream(InternetConfig.patchIndex(html, PageTweaks.script(context)).toByteArray())
             } else {
-                context.assets.open(path)
+                EngineText.open(context, path)
             }
             val type = mimeType(path)
             WebResourceResponse(type.substringBefore(';'), if (type.contains("charset")) "utf-8" else null, body)
@@ -282,7 +297,7 @@ object LocalWeb {
                 val html = context.assets.open(asset).use { it.readBytes().decodeToString() }
                 ByteArrayInputStream(InternetConfig.injectTweaks(html, PageTweaks.script(context)).toByteArray())
             } else {
-                context.assets.open(asset)
+                EngineText.open(context, asset)
             }
             val type = mimeType(asset)
             WebResourceResponse(type.substringBefore(';'), if (type.contains("charset")) "utf-8" else null, body)
@@ -293,4 +308,25 @@ object LocalWeb {
 
     private fun notFound() =
         WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+}
+
+/**
+ * Al terminar, el motor escribe "OpenSpeedTest™" en el centro del medidor; dentro de la app el
+ * centro queda vacío (los resultados están en las tarjetas). Se aplica al servir el archivo desde
+ * el APK; el archivo web original no cambia. Si no tiene lo esperado, se sirve sin cambios.
+ */
+object EngineText {
+    private const val ENGINE = "web/assets/js/app-2.5.4.min.js"
+    // En el archivo aparece tal cual: fb=Ba+"\u2122" (barra invertida incluida).
+    private const val ENGINE_NAME = """fb=Ba+"\u2122""""
+
+    fun open(context: Context, asset: String): InputStream =
+        if (asset == ENGINE) {
+            val js = context.assets.open(asset).use { it.readBytes().decodeToString() }
+            ByteArrayInputStream(patchEngine(js).toByteArray())
+        } else {
+            context.assets.open(asset)
+        }
+
+    fun patchEngine(js: String): String = js.replaceFirst(ENGINE_NAME, "fb=\"\"")
 }

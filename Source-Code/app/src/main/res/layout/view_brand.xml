@@ -12,7 +12,7 @@
         android:layout_height="@dimen/brand_icon"
         android:layout_marginEnd="10dp"
         android:importantForAccessibility="no"
-        android:src="@mipmap/ic_launcher" />
+        android:src="@drawable/brand_logo" />
 
     <TextView
         android:layout_width="wrap_content"

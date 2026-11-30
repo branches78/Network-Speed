@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">OpenSpeedTest</string>
+    <string name="app_name" translatable="false">Network Speed</string>
 
     <string name="tab_internet">Internet</string>
     <string name="tab_server">Server</string>
@@ -19,7 +19,7 @@
     <!-- Between devices -->
     <string name="section_devices">Between devices</string>
     <string name="devices_desc">Measure the speed between this device and another one on your local network (Wi-Fi or Ethernet).</string>
-    <string name="discovery_searching">Looking for OpenSpeedTest servers on your network…</string>
+    <string name="discovery_searching">Looking for Network Speed servers on your network…</string>
     <string name="discovery_none">No servers found automatically. Start server mode on another device or enter an address.</string>
     <string name="discovery_found">Servers available on your network:</string>
     <string name="discovery_unavailable">Automatic discovery is not available on this network.</string>

@@ -8,7 +8,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.branches78.openspeedtest"
+        applicationId = "com.networkspeed.net"
         minSdk = 23
         targetSdk = 36
         versionCode = 1
@@ -54,15 +54,15 @@ val syncWebAssets by tasks.registering(Sync::class) {
 tasks.named("preBuild") { dependsOn(syncWebAssets) }
 
 // Cada APK compilado se copia a <repo>/Releases con un nombre claro:
-//   Releases/Debug Releases/OpenSpeedTest-<versión>-debug.apk
-//   Releases/APK Releases/OpenSpeedTest-<versión>-release.apk
+//   Releases/Debug Releases/NetworkSpeed-<versión>-debug.apk
+//   Releases/APK Releases/NetworkSpeed-<versión>-release.apk
 val appVersion = android.defaultConfig.versionName
 mapOf("debug" to "Debug Releases", "release" to "APK Releases").forEach { (type, folder) ->
     val cap = type.replaceFirstChar { it.uppercase() }
     val copyApk = tasks.register<Copy>("copy${cap}ApkToReleases") {
         from(layout.buildDirectory.dir("outputs/apk/$type")) {
             include("*.apk")
-            rename { "OpenSpeedTest-$appVersion-$type.apk" }
+            rename { "NetworkSpeed-$appVersion-$type.apk" }
         }
         into(rootProject.projectDir.parentFile.resolve("Releases/$folder"))
     }

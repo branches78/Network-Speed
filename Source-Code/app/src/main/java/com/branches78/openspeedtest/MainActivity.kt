@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.SoundEffectConstants
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
@@ -125,12 +126,12 @@ class MainActivity : Activity() {
             when (event.keyCode) {
                 // La página no usa las flechas: izquierda vuelve al menú de pestañas.
                 KeyEvent.KEYCODE_DPAD_LEFT -> {
-                    if (event.action == KeyEvent.ACTION_DOWN) navItems[current].requestFocus()
+                    if (event.action == KeyEvent.ACTION_DOWN) moveFocus(navItems[current], View.FOCUS_LEFT)
                     return true
                 }
                 // Arriba: al botón "Cambiar servidor", si lo hay.
                 KeyEvent.KEYCODE_DPAD_UP -> {
-                    if (event.action == KeyEvent.ACTION_DOWN) test.focusHeader()
+                    if (event.action == KeyEvent.ACTION_DOWN) test.headerButton()?.let { moveFocus(it, View.FOCUS_UP) }
                     return true
                 }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_A -> {
@@ -172,7 +173,7 @@ class MainActivity : Activity() {
                 return true
             }
             KeyEvent.KEYCODE_DPAD_RIGHT -> if (inNav) {
-                if (event.action == KeyEvent.ACTION_DOWN) tabs[current].defaultFocus().requestFocus()
+                if (event.action == KeyEvent.ACTION_DOWN) moveFocus(tabs[current].defaultFocus(), View.FOCUS_RIGHT)
                 return true
             }
             KeyEvent.KEYCODE_DPAD_LEFT -> if (!inNav) {
@@ -181,7 +182,7 @@ class MainActivity : Activity() {
                 val next = focused.focusSearch(View.FOCUS_LEFT)
                 // Si a la izquierda queda otro elemento del contenido, se navega normal.
                 if (next != null && next !in navItems) return false
-                if (event.action == KeyEvent.ACTION_DOWN) navItems[current].requestFocus()
+                if (event.action == KeyEvent.ACTION_DOWN) moveFocus(navItems[current], View.FOCUS_LEFT)
                 return true
             }
         }
@@ -286,9 +287,24 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Lleva el foco del control remoto al botón de la pestaña actual (riel de la TV). */
+    /** Lleva el foco del control remoto al botón de la pestaña actual (riel de la TV), con sonido. */
     fun focusCurrentTab() {
-        navItems[current].requestFocus()
+        moveFocus(navItems[current], View.FOCUS_LEFT)
+    }
+
+    /**
+     * Mueve el foco por código como si fuera con las flechas: Android solo suena en los movimientos
+     * que hace él, así que aquí se reproduce el mismo sonido de navegación.
+     */
+    fun moveFocus(target: View, direction: Int) {
+        if (target.hasFocus() || !target.requestFocus()) return
+        val sound = when (direction) {
+            View.FOCUS_LEFT -> SoundEffectConstants.NAVIGATION_LEFT
+            View.FOCUS_RIGHT -> SoundEffectConstants.NAVIGATION_RIGHT
+            View.FOCUS_UP -> SoundEffectConstants.NAVIGATION_UP
+            else -> SoundEffectConstants.NAVIGATION_DOWN
+        }
+        target.playSoundEffect(sound)
     }
 
     fun requestNotificationPermission() {

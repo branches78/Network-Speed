@@ -182,10 +182,8 @@ class SpeedTestView(
 
     fun webHasFocus() = web.hasFocus()
 
-    /** Lleva el foco al botón "Cambiar servidor" (si existe). */
-    fun focusHeader() {
-        if (change.isShown) change.requestFocus()
-    }
+    /** El botón "Cambiar servidor", si se ve (solo en la prueba local). */
+    fun headerButton(): View? = change.takeIf { it.isShown }
 
     /** Igual que pulsar el botón de la página: iniciar, detener (si está en curso) o repetir. */
     fun startTest() {

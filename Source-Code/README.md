@@ -1,6 +1,8 @@
-# OpenSpeedTest para Android y Android TV
+# Network Speed para Android y Android TV
 
-Una sola app (un solo APK) para teléfonos y Android TV / Google TV, que se puede usar entera con el control remoto.
+Una sola app (un solo APK) para teléfonos y Android TV / Google TV, que se puede usar entera con el control remoto. Identificador: `com.networkspeed.net`.
+
+La prueba usa el motor y la interfaz web de [SpeedTest by OpenSpeedTest™](https://github.com/openspeedtest/Speed-Test) (licencia MIT). Dentro de la app, el medidor no muestra el logo ni el nombre de OpenSpeedTest (se ve su escala desde el inicio), y el pie de la prueba conserva los créditos de OpenSpeedTest. "OpenSpeedTest" es una marca de sus autores.
 
 ## Qué hace
 
@@ -33,7 +35,7 @@ Source-Code/
   app/src/main/java/com/branches78/openspeedtest/
     MainActivity.kt      pestañas, márgenes de cámara/barras, teclas del remoto
     Tabs.kt              las tres pestañas (Internet, Servidor, Dispositivos)
-    InternetTest.kt      web del APK, servidores de Cloudflare y ajustes de la página
+    InternetTest.kt      web del APK, servidores de Cloudflare, ajustes de la página y del medidor
     ServerService.kt     modo servidor en primer plano (notificación, WifiLock)
     SpeedTestView.kt     la prueba de velocidad (misma vista para internet y red local)
     SpeedTestServer.kt   servidor HTTP/1.1 propio: /, /downloading, /upload, CORS
@@ -56,7 +58,7 @@ $env:JAVA_HOME = "$env:USERPROFILE\.jdks\jbr-21.0.11"
 .\gradlew testDebugUnitTest      # pruebas
 ```
 
-`.\gradlew assembleRelease` deja el APK en `Releases\APK Releases\`. Para publicarlo hay que firmarlo con tu propia keystore. Además, conviene revisar el nombre: "OpenSpeedTest" es una marca de sus autores.
+`.\gradlew assembleRelease` deja el APK en `Releases\APK Releases\`. Para publicarlo hay que firmarlo con tu propia keystore. Los APK se llaman `NetworkSpeed-<versión>-debug.apk` / `-release.apk`. Las imágenes del logo (ícono, banner de TV e imagen para la ficha de Google Play) están en `Imagenes/`, en la raíz del repositorio.
 
 También se puede abrir la carpeta `Source-Code/` directamente en Android Studio.
 

@@ -217,7 +217,7 @@ class ServerService : Service() {
 
     private fun deviceName(): String =
         listOfNotNull(Build.MANUFACTURER?.replaceFirstChar(Char::uppercase), Build.MODEL)
-            .distinct().joinToString(" ").ifBlank { "OpenSpeedTest" }
+            .distinct().joinToString(" ").ifBlank { "Network Speed" }
 
     companion object {
         private const val CHANNEL_ID = "server"

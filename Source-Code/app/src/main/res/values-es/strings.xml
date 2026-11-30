@@ -17,7 +17,7 @@
     <!-- Entre dispositivos -->
     <string name="section_devices">Entre dispositivos</string>
     <string name="devices_desc">Mide la velocidad entre este dispositivo y otro de tu red local (WiFi o Ethernet).</string>
-    <string name="discovery_searching">Buscando servidores OpenSpeedTest en tu red…</string>
+    <string name="discovery_searching">Buscando servidores Network Speed en tu red…</string>
     <string name="discovery_none">No se encontraron servidores automáticamente. Activa el modo servidor en otro dispositivo o escribe una dirección.</string>
     <string name="discovery_found">Servidores disponibles en tu red:</string>
     <string name="discovery_unavailable">La búsqueda automática no está disponible en esta red.</string>
