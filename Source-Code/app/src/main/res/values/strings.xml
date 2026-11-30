@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Network Speed</string>
+    <!-- app_name (nombre en el launcher) se define en build.gradle.kts: lleva "Debug" en la versión de prueba. -->
+    <string name="brand_name" translatable="false">Network Speed</string>
 
     <string name="tab_internet">Internet</string>
     <string name="tab_server">Server</string>

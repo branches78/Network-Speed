@@ -1,1 +1,4 @@
 .DS_Store
+
+# Keystore de firma: nunca se sube
+Keystore/

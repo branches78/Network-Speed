@@ -1,6 +1,13 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+}
+
+val keystoreFile = rootProject.file("keystore.properties")
+val keystoreProps = keystoreFile.takeIf { it.exists() }?.let { f ->
+    Properties().apply { f.inputStream().use { load(it) } }
 }
 
 android {
@@ -15,11 +22,35 @@ android {
         versionName = "1.0.0"
     }
 
+    buildFeatures {
+        resValues = true
+    }
+
+    // Firma del release: los datos de la keystore están en Source-Code/keystore.properties
+    // (fuera de git). Ver README.md, sección "Compilar".
+    signingConfigs {
+        if (keystoreProps != null) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
+        // La versión de prueba se instala junto al release: otro paquete y otro nombre.
+        debug {
+            applicationIdSuffix = ".debug"
+            resValue("string", "app_name", "Network Speed Debug")
+        }
         release {
+            resValue("string", "app_name", "Network Speed")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            if (keystoreProps != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -67,6 +98,15 @@ mapOf("debug" to "Debug Releases", "release" to "APK Releases").forEach { (type,
         into(rootProject.projectDir.parentFile.resolve("Releases/$folder"))
     }
     tasks.matching { it.name == "assemble$cap" }.configureEach { finalizedBy(copyApk) }
+}
+
+// Sin keystore.properties el release saldría sin firmar (no se puede instalar): mejor fallar con un aviso claro.
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst {
+        if (keystoreProps == null) throw GradleException(
+            "Falta ${keystoreFile.path}: el release necesita la keystore para firmarse (ver README.md)."
+        )
+    }
 }
 
 dependencies {

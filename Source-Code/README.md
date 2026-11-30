@@ -58,7 +58,18 @@ $env:JAVA_HOME = "$env:USERPROFILE\.jdks\jbr-21.0.11"
 .\gradlew testDebugUnitTest      # pruebas
 ```
 
-`.\gradlew assembleRelease` deja el APK en `Releases\APK Releases\`. Para publicarlo hay que firmarlo con tu propia keystore. Los APK se llaman `NetworkSpeed-<versión>-debug.apk` / `-release.apk`. Las imágenes del logo (ícono, banner de TV e imagen para la ficha de Google Play) están en `Imagenes/`, en la raíz del repositorio.
+La versión debug se llama "Network Speed Debug" y usa el paquete `com.networkspeed.net.debug`, así que se puede instalar junto a la versión release.
+
+`.\gradlew assembleRelease` deja el APK firmado en `Releases\APK Releases\`. Para firmarlo hace falta un archivo `Source-Code/keystore.properties` (no se sube a git) con los datos de tu keystore:
+
+```properties
+storeFile=C:/ruta/a/network-speed-release.jks
+storePassword=...
+keyAlias=network-speed
+keyPassword=...
+```
+
+Sin ese archivo, `assembleRelease` se detiene con un aviso. Guarda la keystore y sus contraseñas en un lugar seguro: Google Play exige la misma clave para todas las actualizaciones. Los APK se llaman `NetworkSpeed-<versión>-debug.apk` / `-release.apk`. Las imágenes del logo (ícono, banner de TV e imagen para la ficha de Google Play) están en `Imagenes/`, en la raíz del repositorio.
 
 También se puede abrir la carpeta `Source-Code/` directamente en Android Studio.
 

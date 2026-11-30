@@ -19,7 +19,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="sans-serif-medium"
         android:singleLine="true"
-        android:text="@string/app_name"
+        android:text="@string/brand_name"
         android:textColor="@color/text"
         android:textSize="@dimen/brand_text" />
 </LinearLayout>
