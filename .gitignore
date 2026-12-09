@@ -2,3 +2,6 @@
 
 # Keystore de firma: nunca se sube
 Keystore/
+
+# Paquetes AAB para la Play Store: se suben a mano en la Play Console
+Releases/AAB Releases/
