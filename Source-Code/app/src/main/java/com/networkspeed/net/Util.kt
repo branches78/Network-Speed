@@ -14,7 +14,7 @@ object Util {
 
     /**
      * true en Android TV / Google TV. Es el mismo criterio que usa Android para elegir el diseño de
-     * layout-television, así el diseño (riel lateral) y las teclas del control remoto siempre coinciden.
+     * layout-television, así el diseño (barra superior) y las teclas del control remoto siempre coinciden.
      */
     fun isTv(context: Context): Boolean {
         val ui = context.getSystemService(Context.UI_MODE_SERVICE) as UiModeManager

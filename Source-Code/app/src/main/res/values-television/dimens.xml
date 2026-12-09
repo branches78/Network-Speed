@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TV: logo y nombre de la barra superior del mismo tamaño que las pestañas (icono 20dp, texto 16sp). -->
+    <dimen name="brand_icon">20dp</dimen>
+    <dimen name="brand_text">16sp</dimen>
+    <dimen name="brand_gap">7dp</dimen>
+</resources>

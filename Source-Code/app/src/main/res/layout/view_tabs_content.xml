@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Contenido de las tres pestañas; solo una está visible a la vez. -->
+<!-- Contenido de las cuatro pestañas; solo una está visible a la vez. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
     <include
         android:id="@+id/tabInternet"
@@ -11,5 +11,9 @@
     <include
         android:id="@+id/tabDevices"
         layout="@layout/tab_devices"
+        android:visibility="gone" />
+    <include
+        android:id="@+id/tabAbout"
+        layout="@layout/tab_about"
         android:visibility="gone" />
 </merge>

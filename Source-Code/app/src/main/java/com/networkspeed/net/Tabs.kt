@@ -1,7 +1,6 @@
 package com.networkspeed.net
 
 import android.app.AlertDialog
-import android.graphics.Typeface
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -44,7 +43,6 @@ class InternetTab(activity: MainActivity, root: View) : Tab(activity, root) {
 
     override fun onShow() {
         if (test.target == null) test.show(SpeedTestView.Target.Internet)
-        test.showRemoteHint()
     }
 
     override fun onHide() = test.stopIfRunning()
@@ -174,7 +172,7 @@ class ServerTab(activity: MainActivity, root: View) : Tab(activity, root) {
             gravity = Gravity.CENTER
             setTextColor(activity.getColor(if (small) R.color.error else R.color.accent))
             setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(if (small) R.dimen.body_size else R.dimen.url_size))
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            typeface = AppFont.weight(500)
             setTextIsSelectable(!Util.isTv(activity))
             setPadding(0, 6, 0, 6)
         })
@@ -192,7 +190,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
     private val serverInput: EditText = root.findViewById(R.id.serverInput)
     private val manualGo: Button = root.findViewById(R.id.manualGo)
     private val list: View = root.findViewById(R.id.devicesList)
-    private val test = SpeedTestView(activity, root.findViewById(R.id.devicesTest), onChangeServer = { closeTest() })
+    private val test = SpeedTestView(activity, root.findViewById(R.id.devicesTest), onChangeServer = { closeTest() }, onServerLost = { closeTest() })
     private val testVisible get() = test.root.visibility == View.VISIBLE
 
     private val recents = RecentServers(activity)
@@ -244,7 +242,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
 
     override fun onShow() {
         if (testVisible) {
-            test.showRemoteHint()
+            test.resumeWatch()
             return
         }
         startDiscovery()
@@ -273,6 +271,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
 
     override fun onHide() {
         test.stopIfRunning()
+        test.pauseWatch()
         probeRound++ // descarta comprobaciones de recientes en curso
         discoveryStatus.removeCallbacks(noServersYet)
         browser?.stop()
@@ -307,7 +306,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
 
     /**
      * TV, cuadro de la dirección: seleccionado no se escribe (sin cursor ni teclado).
-     * OK abre el teclado; Atrás lo cierra (lo hace Android); Derecha va a "Medir" e Izquierda al riel.
+     * OK abre el teclado; Atrás lo cierra (lo hace Android); Derecha va a "Medir" y Arriba a la barra de pestañas.
      */
     override fun onKey(event: KeyEvent): Boolean {
         if (!serverInput.hasFocus() || testVisible) return false
@@ -325,10 +324,8 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
                 if (down) activity.moveFocus(manualGo, View.FOCUS_RIGHT)
                 true
             }
-            KeyEvent.KEYCODE_DPAD_LEFT -> {
-                if (down) activity.focusCurrentTab()
-                true
-            }
+            // Izquierda no sale del cuadro (la barra de pestañas está arriba).
+            KeyEvent.KEYCODE_DPAD_LEFT -> true
             else -> false
         }
     }
@@ -444,6 +441,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
 
     private fun makeButton(text: String, onClick: () -> Unit): Button {
         val button = LayoutInflater.from(activity).inflate(R.layout.item_server_button, serverList, false) as Button
+        AppFont.apply(button)
         button.text = text
         button.setOnClickListener { onClick() }
         return button
@@ -475,10 +473,9 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
         recents.add(url)
         onHide() // deja de buscar servidores mientras se mide
         // Primero se muestra la prueba y se le da el foco; después se oculta la lista. Si se oculta
-        // primero la vista que tiene el foco, Android lo manda al riel y la TV saltaría de pestaña.
+        // primero la vista que tiene el foco, Android lo manda a la barra y la TV saltaría de pestaña.
         test.root.visibility = View.VISIBLE
         test.show(SpeedTestView.Target.Local(url, name))
-        test.showRemoteHint()
         if (Util.isTv(activity)) test.defaultFocus().requestFocus()
         list.visibility = View.GONE
     }

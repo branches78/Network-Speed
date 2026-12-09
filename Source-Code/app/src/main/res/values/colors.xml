@@ -1,15 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Paleta de respaldo (Android 10 y 11, y televisores sin colores del sistema).
+  Desde Android 12 la reemplaza values-v31/colors.xml con los colores del sistema (Material You).
+-->
 <resources>
     <color name="bg">#FF101826</color>
     <color name="surface">#FF1B2638</color>
     <color name="surface_focused">#FF24324A</color>
     <color name="nav_bg">#FF101826</color>
-    <color name="nav_idle">#FF7D8AA3</color>
+    <!-- Acento (pestaña activa, enlaces) y fondo de la píldora de la pestaña activa. -->
     <color name="accent">#FF3DA6FF</color>
+    <color name="accent_bg">#FF1C3554</color>
     <color name="text">#FFF2F5F9</color>
     <color name="text_dim">#FFA9B6C8</color>
+    <!-- Texto sobre el botón principal. -->
+    <color name="on_primary">#FFF2F5F9</color>
+    <!-- Botón principal (texto blanco encima): normal y con el foco del control remoto. -->
+    <color name="primary_btn">#FF1F7ACC</color>
+    <color name="primary_btn_focused">#FF3DA6FF</color>
+    <color name="input_stroke">#FF33415A</color>
+    <color name="hint">#FF6B7A90</color>
     <color name="ok">#FF4CD08A</color>
     <color name="error">#FFFF6B6B</color>
+    <!-- Barra de pestañas de la TV con el control encima: píldora blanca y texto casi negro. -->
+    <color name="tv_pill_focused">#FFFFFFFF</color>
+    <color name="tv_tab_on_pill">#FF121212</color>
     <!-- Fondo del ícono adaptativo (el azul de las imágenes del logo). -->
     <color name="ic_launcher_bg">#FF102854</color>
+    <!-- Onda al tocar una pestaña de la barra inferior (teléfono): clara sobre el tema oscuro. -->
+    <color name="nav_ripple">#33FFFFFF</color>
 </resources>

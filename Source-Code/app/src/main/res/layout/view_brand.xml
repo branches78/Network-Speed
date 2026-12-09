@@ -10,7 +10,7 @@
     <ImageView
         android:layout_width="@dimen/brand_icon"
         android:layout_height="@dimen/brand_icon"
-        android:layout_marginEnd="10dp"
+        android:layout_marginEnd="@dimen/brand_gap"
         android:importantForAccessibility="no"
         android:src="@drawable/brand_logo" />
 

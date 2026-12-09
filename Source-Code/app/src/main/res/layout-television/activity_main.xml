@@ -1,62 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TV: riel lateral con las pestañas centradas verticalmente y el logo abajo a la izquierda. -->
+<!-- TV: barra de pestañas arriba (pestañas centradas, logo a la derecha) y el contenido debajo. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:baselineAligned="false"
-    android:orientation="horizontal">
+    android:orientation="vertical">
 
+    <!--
+      Barra superior: todo el ancho, 58 dp a cada lado, 28 dp arriba, 16 dp abajo y 40 dp de alto.
+      Las pestañas van centradas y el logo a la derecha; si no caben sin tocar el logo, NavBar.kt las
+      corre a la izquierda lo justo.
+    -->
     <FrameLayout
-        android:layout_width="@dimen/rail_width"
-        android:layout_height="match_parent"
-        android:background="@color/nav_bg"
-        android:paddingStart="@dimen/tv_safe_h"
-        android:paddingTop="@dimen/tv_safe_v"
-        android:paddingEnd="16dp"
-        android:paddingBottom="@dimen/tv_safe_v">
+        android:id="@+id/navBar"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginStart="@dimen/tv_bar_h"
+        android:layout_marginTop="28dp"
+        android:layout_marginEnd="@dimen/tv_bar_h"
+        android:layout_marginBottom="16dp"
+        tools:ignore="InconsistentLayout">
 
-        <LinearLayout
+        <!-- Pestañas (item_nav_tv) con la píldora detrás; las añade y anima NavBar.kt. -->
+        <FrameLayout
             android:id="@+id/nav"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:orientation="vertical">
+            android:layout_width="wrap_content"
+            android:layout_height="37dp"
+            android:layout_gravity="center"
+            tools:ignore="InconsistentLayout">
 
-            <TextView
-                android:id="@+id/navInternet"
-                style="@style/NavItem.Tv"
-                android:drawableStart="@drawable/ic_tab_internet"
-                android:text="@string/tab_internet" />
+            <com.networkspeed.net.PillView
+                android:id="@+id/navPill"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                tools:ignore="InconsistentLayout" />
 
-            <TextView
-                android:id="@+id/navServer"
-                style="@style/NavItem.Tv"
-                android:drawableStart="@drawable/ic_tab_server"
-                android:text="@string/tab_server" />
-
-            <TextView
-                android:id="@+id/navDevices"
-                style="@style/NavItem.Tv"
-                android:drawableStart="@drawable/ic_tab_devices"
-                android:text="@string/tab_devices" />
-        </LinearLayout>
+            <LinearLayout
+                android:id="@+id/navTabs"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                tools:ignore="InconsistentLayout" />
+        </FrameLayout>
 
         <include
             layout="@layout/view_brand"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom|start" />
+            android:layout_gravity="end|center_vertical" />
     </FrameLayout>
 
     <FrameLayout
         android:id="@+id/content"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
         android:layout_weight="1"
-        android:paddingStart="0dp"
-        android:paddingTop="@dimen/tv_safe_v"
-        android:paddingEnd="@dimen/tv_safe_h"
+        android:paddingStart="@dimen/tv_bar_h"
+        android:paddingEnd="@dimen/tv_bar_h"
         android:paddingBottom="@dimen/tv_safe_v">
 
         <include layout="@layout/view_tabs_content" />

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tema automático: círculo con la mitad derecha rellena. Trazo de 2 unidades con extremos redondeados sobre una cuadrícula de 24 × 24, como los íconos de las pestañas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,3a9,9 0,1 0,0.01 0z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,3a9,9 0,0 1,0 18z" />
+</vector>

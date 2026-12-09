@@ -2,8 +2,10 @@ package com.networkspeed.net
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
@@ -11,39 +13,65 @@ import android.view.SoundEffectConstants
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
-import android.widget.TextView
+import android.widget.ImageButton
+import android.widget.Toast
+import android.view.animation.DecelerateInterpolator
 import android.window.OnBackInvokedDispatcher
 
 /**
- * Pantalla principal con tres pestañas:
+ * Pantalla principal con cuatro pestañas:
  *  1. Internet: prueba de velocidad de internet (motor OpenSpeedTest + servidores de Cloudflare).
  *  2. Servidor: este dispositivo sirve la prueba a los demás equipos de la red.
  *  3. Dispositivos: medir contra otro dispositivo/servidor de la red local.
+ *  4. Acerca de: versión, licencias y créditos.
  *
  * Teléfono: logo centrado bajo la cámara y barra de pestañas abajo (layout/activity_main.xml).
- * TV: riel lateral con las pestañas centradas y el logo abajo a la izquierda (layout-television/).
+ * TV: barra de pestañas arriba, con el logo a la derecha (layout-television/). Ver NavBar.kt.
  */
 class MainActivity : Activity() {
 
     private lateinit var tabs: List<Tab>
-    private lateinit var navItems: List<TextView>
+    private lateinit var navBar: NavBar
+    private lateinit var navItems: List<View>
     private var current = -1
     private var resumed = false
     private var isTv = false
+    private var nightMode = 0
+
+    // El tema elegido (claro u oscuro) se aplica cambiando el modo noche de la configuración antes de
+    // cargar recursos. En automático no se toca y vale el del sistema.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        AppTheme.override(newBase, Util.isTv(newBase))?.let { applyOverrideConfiguration(it) }
+    }
+
+    // La app maneja ella misma los cambios de uiMode (manifiesto): en automático, si el sistema pasa de
+    // claro a oscuro (o al revés) se vuelve a crear la pantalla con los colores nuevos.
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val night = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        if (!isTv && night != nightMode && AppTheme.get(this) == AppTheme.AUTO) recreate()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         isTv = Util.isTv(this)
         drawEdgeToEdge()
+        PageColors.load(this)
         setContentView(R.layout.activity_main)
+        AppFont.apply(findViewById(R.id.root))
         applySystemInsets()
+        nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        setUpThemeButton()
 
         tabs = listOf(
             InternetTab(this, findViewById(R.id.tabInternet)),
             ServerTab(this, findViewById(R.id.tabServer)),
             DevicesTab(this, findViewById(R.id.tabDevices)),
+            AboutTab(this, findViewById(R.id.tabAbout)),
         )
-        navItems = listOf(findViewById(R.id.navInternet), findViewById(R.id.navServer), findViewById(R.id.navDevices))
+        navBar = NavBar.create(this, APP_TABS, isTv)
+        navItems = navBar.items
         navItems.forEachIndexed { index, item ->
             item.setOnClickListener {
                 select(index)
@@ -51,16 +79,17 @@ class MainActivity : Activity() {
                 if (isTv) tabs[index].defaultFocus().requestFocus()
             }
         }
-        // En TV la pestaña cambia con solo moverse por el riel (Arriba/Abajo, como en las apps de TV).
-        // Solo cuenta si el foco ya estaba en el riel: si llega desde el contenido (Izquierda) o porque
-        // Android lo reubicó al ocultarse una vista, no se cambia de pestaña.
+        // En TV la pestaña que tiene el control es la que queda abierta: cambia con solo moverse por la
+        // barra (Izquierda/Derecha). Solo cuenta si el foco ya estaba en la barra: si llega desde el
+        // contenido (Arriba) o porque Android lo reubicó al ocultarse una vista, no cambia de pestaña.
         if (isTv) {
             window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { oldFocus, newFocus ->
+                navBar.onFocusChanged()
                 val index = navItems.indexOf(newFocus)
                 when {
                     index < 0 -> Unit
                     oldFocus in navItems -> select(index)
-                    // Al entrar al riel desde fuera, el foco va a la pestaña actual (no a la más cercana).
+                    // Al entrar a la barra desde fuera, el foco va a la pestaña actual (no a la más cercana).
                     index != current -> navItems[current].post { navItems[current].requestFocus() }
                 }
             }
@@ -102,10 +131,62 @@ class MainActivity : Activity() {
         val target = index.coerceIn(tabs.indices)
         if (target == current) return
         if (current >= 0 && resumed) tabs[current].onHide()
+        val previous = current
         current = target
-        tabs.forEachIndexed { i, tab -> tab.root.visibility = if (i == target) View.VISIBLE else View.GONE }
-        navItems.forEachIndexed { i, item -> item.isSelected = i == target }
+        slideTo(previous, target)
+        // Teléfono: en Acerca de ya están el logo y el nombre, así que se ocultan los de arriba (sin
+        // mover nada más). En la TV el logo de la barra se queda.
+        if (!isTv) findViewById<View>(R.id.brand).visibility = if (target == TAB_ABOUT) View.INVISIBLE else View.VISIBLE
+        navBar.setSelected(target)
         if (resumed) tabs[target].onShow()
+    }
+
+    /**
+     * Cambio de pestaña como en las pestañas de Android TV: el contenido se desliza hacia la izquierda
+     * o la derecha según hacia dónde se movió la pestaña. La anterior sale y la nueva entra desde el
+     * otro lado, con un desvanecido. Solo en la TV; en el teléfono, y al abrir la app, cambia sin animación.
+     */
+    private fun slideTo(from: Int, to: Int) {
+        tabs.forEachIndexed { i, tab ->
+            tab.root.animate().cancel()
+            tab.root.translationX = 0f
+            tab.root.alpha = 1f
+            tab.root.visibility = if (i == to) View.VISIBLE else View.GONE
+        }
+        if (from < 0 || !isTv) return
+        val dir = if (to > from) 1 else -1
+        val distance = findViewById<View>(R.id.content).width * SLIDE_FRACTION
+        val old = tabs[from].root
+        old.visibility = View.VISIBLE
+        old.animate().translationX(-dir * distance).alpha(0f).setDuration(SLIDE_MS)
+            .setInterpolator(DecelerateInterpolator())
+            .withEndAction {
+                if (current != from) old.visibility = View.GONE
+                old.translationX = 0f
+                old.alpha = 1f
+            }.start()
+        val new = tabs[to].root
+        new.translationX = dir * distance
+        new.alpha = 0f
+        new.animate().translationX(0f).alpha(1f).setDuration(SLIDE_MS)
+            .setInterpolator(DecelerateInterpolator()).start()
+    }
+
+    /** Teléfono: el botón de tema pasa a automático, claro u oscuro y vuelve a crear la pantalla. */
+    private fun setUpThemeButton() {
+        val button = findViewById<ImageButton?>(R.id.themeButton) ?: return
+        fun show(mode: Int) {
+            button.setImageResource(AppTheme.icon(mode))
+            button.contentDescription = getString(AppTheme.label(mode))
+            button.tooltipText = button.contentDescription
+        }
+        show(AppTheme.get(this))
+        button.setOnClickListener {
+            val mode = AppTheme.cycle(this)
+            show(mode)
+            Toast.makeText(this, AppTheme.label(mode), Toast.LENGTH_SHORT).show()
+            recreate()
+        }
     }
 
     // --- Control remoto ---------------------------------------------------------------------------
@@ -119,19 +200,33 @@ class MainActivity : Activity() {
             return true
         }
         if (isTv && tabs[current].onKey(event)) return true
-        if (isTv && moveBetweenRailAndContent(event)) return true
-        // Mismas teclas en las dos pruebas (Internet y Dispositivos) mientras la página tiene el foco.
         val test = tabs[current].speedTest
-        if (test != null && test.webHasFocus()) {
+        val down = event.action == KeyEvent.ACTION_DOWN
+        // TV, en "Cambiar servidor" (prueba local, abajo a la derecha): Izquierda o Arriba vuelven al
+        // botón de la página (Atrás va a la pestaña, ver handleBack). Se llega con Derecha o Abajo desde la página (ver abajo).
+        if (isTv && test != null && test.changeHasFocus()) {
             when (event.keyCode) {
-                // La página no usa las flechas: izquierda vuelve al menú de pestañas.
-                KeyEvent.KEYCODE_DPAD_LEFT -> {
-                    if (event.action == KeyEvent.ACTION_DOWN) moveFocus(navItems[current], View.FOCUS_LEFT)
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP -> {
+                    if (down) moveFocus(test.page(), View.FOCUS_UP)
                     return true
                 }
-                // Arriba: al botón "Cambiar servidor", si lo hay.
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN -> return true
+            }
+        }
+        // Mismas teclas en las dos pruebas (Internet y Dispositivos) mientras la página tiene el foco.
+        if (test != null && test.webHasFocus()) {
+            when (event.keyCode) {
+                // Derecha o Abajo: a "Cambiar servidor" (debajo de la página) si lo hay. La página no usa
+                // Izquierda/Derecha.
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    val change = test.changeButton()
+                    if (down && change != null) moveFocus(change, View.FOCUS_DOWN)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_LEFT -> return true
+                // Arriba: en TV, a la barra de pestañas.
                 KeyEvent.KEYCODE_DPAD_UP -> {
-                    if (event.action == KeyEvent.ACTION_DOWN) test.headerButton()?.let { moveFocus(it, View.FOCUS_UP) }
+                    if (down && isTv) moveFocus(navItems[current], View.FOCUS_UP)
                     return true
                 }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_A -> {
@@ -144,49 +239,58 @@ class MainActivity : Activity() {
                 }
             }
         }
+        if (isTv && moveBetweenBarAndContent(event)) return true
         return super.dispatchKeyEvent(event)
     }
 
     /**
-     * TV: Derecha desde el riel entra siempre al elemento principal de la pestaña, e Izquierda desde
-     * el contenido vuelve siempre al botón de la pestaña actual (no al que quede más cerca en pantalla).
-     * Arriba/Abajo en el borde superior o inferior del contenido no sacan el foco hacia el riel.
+     * TV: la barra de pestañas está arriba.
+     *  - En la barra, Izquierda/Derecha cambian de pestaña (sin dar la vuelta en los extremos), Abajo
+     *    entra siempre al elemento principal de la pestaña y Arriba no hace nada.
+     *  - En el contenido, Arriba desde el borde superior vuelve siempre a la pestaña actual (no a la
+     *    que quede más cerca en pantalla). Abajo, Izquierda y Derecha en el borde no sacan el foco.
      */
-    private fun moveBetweenRailAndContent(event: KeyEvent): Boolean {
+    private fun moveBetweenBarAndContent(event: KeyEvent): Boolean {
         val focused = currentFocus ?: return false
-        val inNav = focused in navItems
-        when (event.keyCode) {
-            // Riel: en la primera pestaña Arriba se queda ahí, y en la última Abajo también.
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> if (inNav) {
-                val i = navItems.indexOf(focused)
-                val up = event.keyCode == KeyEvent.KEYCODE_DPAD_UP
-                if ((up && i == 0) || (!up && i == navItems.lastIndex)) return true
-                return false
-            } else {
-                val dir = if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP) View.FOCUS_UP else View.FOCUS_DOWN
-                val next = focused.focusSearch(dir)
-                // Hay algo más en el contenido en esa dirección: se navega normal.
-                if (next != null && next !in navItems) return false
-                // Sin más elementos, pero la página aún se puede desplazar: que la desplace.
-                if (scrollableAncestor(focused, if (dir == View.FOCUS_UP) -1 else 1)) return false
-                // Borde del contenido: el foco se queda donde está.
-                return true
+        val down = event.action == KeyEvent.ACTION_DOWN
+        val i = navItems.indexOf(focused)
+        if (i >= 0) {
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_DPAD_LEFT -> {
+                    if (down && i > 0) moveFocus(navItems[i - 1], View.FOCUS_LEFT)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    if (down && i < navItems.lastIndex) moveFocus(navItems[i + 1], View.FOCUS_RIGHT)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    if (down) moveFocus(tabs[current].defaultFocus(), View.FOCUS_DOWN)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_UP -> return true
             }
-            KeyEvent.KEYCODE_DPAD_RIGHT -> if (inNav) {
-                if (event.action == KeyEvent.ACTION_DOWN) moveFocus(tabs[current].defaultFocus(), View.FOCUS_RIGHT)
-                return true
-            }
-            KeyEvent.KEYCODE_DPAD_LEFT -> if (!inNav) {
-                // En un campo de texto, Izquierda mueve el cursor hasta llegar al principio.
-                if (focused is android.widget.EditText && focused.selectionStart > 0) return false
-                val next = focused.focusSearch(View.FOCUS_LEFT)
-                // Si a la izquierda queda otro elemento del contenido, se navega normal.
-                if (next != null && next !in navItems) return false
-                if (event.action == KeyEvent.ACTION_DOWN) moveFocus(navItems[current], View.FOCUS_LEFT)
-                return true
-            }
+            return false
         }
-        return false
+        val dir = when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP -> View.FOCUS_UP
+            KeyEvent.KEYCODE_DPAD_DOWN -> View.FOCUS_DOWN
+            KeyEvent.KEYCODE_DPAD_LEFT -> View.FOCUS_LEFT
+            KeyEvent.KEYCODE_DPAD_RIGHT -> View.FOCUS_RIGHT
+            else -> return false
+        }
+        // En un campo de texto, Izquierda/Derecha mueven el cursor.
+        if (focused is android.widget.EditText && (dir == View.FOCUS_LEFT || dir == View.FOCUS_RIGHT)) return false
+        val next = focused.focusSearch(dir)
+        // Hay algo más en el contenido en esa dirección: se navega normal.
+        if (next != null && next !in navItems) return false
+        // Sin más elementos, pero la página aún se puede desplazar: que la desplace.
+        if ((dir == View.FOCUS_UP || dir == View.FOCUS_DOWN) &&
+            scrollableAncestor(focused, if (dir == View.FOCUS_UP) -1 else 1)
+        ) return false
+        // Borde superior: a la pestaña actual. En los demás bordes el foco se queda donde está.
+        if (dir == View.FOCUS_UP && down) moveFocus(navItems[current], View.FOCUS_UP)
+        return true
     }
 
     /** true si algún contenedor de [view] (ScrollView) todavía puede desplazarse en esa dirección. */
@@ -202,7 +306,7 @@ class MainActivity : Activity() {
     /**
      * Atrás.
      *  - Si hay una prueba en curso, la detiene (en TV y teléfono).
-     *  - TV: desde el contenido vuelve al botón de la pestaña actual; desde el riel sale de la app.
+     *  - TV: desde el contenido vuelve a la pestaña actual de la barra; desde la barra sale de la app.
      *  - Teléfono: cierra la prueba local abierta (vuelve a la lista); si no, va a la pestaña
      *    Internet; y desde Internet sale.
      */
@@ -212,8 +316,17 @@ class MainActivity : Activity() {
             it.stopTest()
             return
         }
+        // TV: desde el contenido (también desde "Cambiar servidor"), a la pestaña de la barra; desde la
+        // barra, a Internet; desde Internet en la barra, sale de la app.
         if (isTv) {
-            if (navItems.any { it.hasFocus() }) finish() else navItems[current].requestFocus()
+            when {
+                navItems.none { it.hasFocus() } -> navItems[current].requestFocus()
+                current != TAB_INTERNET -> {
+                    select(TAB_INTERNET)
+                    navItems[TAB_INTERNET].requestFocus()
+                }
+                else -> finish()
+            }
             return
         }
         when {
@@ -285,11 +398,6 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Lleva el foco del control remoto al botón de la pestaña actual (riel de la TV), con sonido. */
-    fun focusCurrentTab() {
-        moveFocus(navItems[current], View.FOCUS_LEFT)
-    }
-
     /**
      * Mueve el foco por código como si fuera con las flechas: Android solo suena en los movimientos
      * que hace él, así que aquí se reproduce el mismo sonido de navegación.
@@ -317,6 +425,9 @@ class MainActivity : Activity() {
         const val EXTRA_TAB = "tab"
         const val TAB_INTERNET = 0
         const val TAB_SERVER = 1
+        const val TAB_ABOUT = 3
+        private const val SLIDE_MS = 250L
+        private const val SLIDE_FRACTION = 0.25f
         private const val KEY_TAB = "tab"
     }
 }

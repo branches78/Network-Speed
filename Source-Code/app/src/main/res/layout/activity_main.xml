@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Teléfono: logo centrado bajo la cámara, contenido y barra de pestañas abajo. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -21,33 +22,37 @@
         android:layout_weight="1">
 
         <include layout="@layout/view_tabs_content" />
+
+        <!--
+          Botón de tema (automático, claro, oscuro): esquina superior izquierda, debajo del logo, sobre
+          el contenido de todas las pestañas. Solo en el teléfono; ver AppTheme.kt.
+        -->
+        <ImageButton
+            android:id="@+id/themeButton"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="8dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/theme_auto"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:tint="@color/text_dim"
+            tools:ignore="InconsistentLayout"
+            tools:src="@drawable/ic_theme_auto" />
     </FrameLayout>
 
+    <!--
+      Barra inferior: ocupa todo el ancho, sobre el fondo de la app. Las pestañas (item_nav_phone) se
+      reparten el ancho con el mismo espacio alrededor de cada una (NavBar.kt). 10 dp arriba y 2 dp
+      abajo, más el margen de la barra de navegación del sistema (MainActivity.applySystemInsets).
+    -->
     <LinearLayout
         android:id="@+id/nav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/nav_bg"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp">
-
-        <TextView
-            android:id="@+id/navInternet"
-            style="@style/NavItem"
-            android:drawableTop="@drawable/ic_tab_internet"
-            android:text="@string/tab_internet" />
-
-        <TextView
-            android:id="@+id/navServer"
-            style="@style/NavItem"
-            android:drawableTop="@drawable/ic_tab_server"
-            android:text="@string/tab_server" />
-
-        <TextView
-            android:id="@+id/navDevices"
-            style="@style/NavItem"
-            android:drawableTop="@drawable/ic_tab_devices"
-            android:text="@string/tab_devices" />
-    </LinearLayout>
+        android:paddingTop="10dp"
+        android:paddingBottom="2dp" />
 </LinearLayout>

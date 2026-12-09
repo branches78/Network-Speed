@@ -6,12 +6,26 @@
     <string name="tab_internet">Internet</string>
     <string name="tab_server">Server</string>
     <string name="tab_devices">Devices</string>
+    <string name="tab_about">About</string>
+
+    <!-- About -->
+    <string name="about_version">Version %1$s</string>
+    <string name="about_engine_title">Speed test engine</string>
+    <string name="about_engine_body">Distributed under the MIT License. “OpenSpeedTest” is a trademark of its authors.</string>
+    <string name="about_copyright" translatable="false">© Copyright 2013-2024 OpenSpeedTest™ All Rights Reserved.</string>
+    <string name="about_show_license">Show license</string>
+    <string name="about_hide_license">Hide license</string>
+    <string name="about_internet_title">Internet servers</string>
+    <string name="about_internet_body">The Internet tab measures against Cloudflare\'s public speed test servers (speed.cloudflare.com). Network Speed is not affiliated with Cloudflare.</string>
+    <string name="about_privacy_title">Privacy</string>
+    <string name="about_privacy_body">No accounts, ads, or analytics. Test results stay on this device.</string>
 
     <!-- Internet -->
     <string name="start_test_full">Start test</string>
+    <string name="label_download">Download</string>
+    <string name="label_upload">Upload</string>
     <string name="stop_test">Stop test</string>
     <string name="run_again">Run test again</string>
-    <string name="test_hint_tv">OK: start or stop the test · Back: stop · Left: menu</string>
     <string name="server_label">Server: %1$s</string>
     <string name="server_internet">Cloudflare</string>
     <string name="change_server">Change server</string>
@@ -63,4 +77,7 @@
     <string name="credits_is">" is a Free and "</string>
     <string name="credits_oss">Open-Source HTML5 Network Speed Test</string>
     <string name="credits_end">" Software."</string>
+    <string name="theme_auto">Theme: automatic</string>
+    <string name="theme_light">Theme: light</string>
+    <string name="theme_dark">Theme: dark</string>
 </resources>

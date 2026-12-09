@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tema claro (solo teléfono, elegido con el botón de tema o por el sistema en modo automático).
+  Paleta de respaldo para Android 10 y 11; desde Android 12 la reemplaza values-notnight-v31.
+  Mismos nombres que values/colors.xml.
+-->
+<resources>
+    <color name="bg">#FFF4F7FB</color>
+    <color name="surface">#FFE3E9F2</color>
+    <color name="surface_focused">#FFD3DCE8</color>
+    <color name="nav_bg">#FFF4F7FB</color>
+    <color name="accent">#FF1F7ACC</color>
+    <color name="accent_bg">#FFD4E6F8</color>
+    <color name="text">#FF101826</color>
+    <color name="text_dim">#FF4A5768</color>
+    <color name="on_primary">#FFFFFFFF</color>
+    <color name="primary_btn">#FF1F7ACC</color>
+    <color name="primary_btn_focused">#FF1667B0</color>
+    <color name="input_stroke">#FFB8C3D3</color>
+    <color name="hint">#FF7A889C</color>
+    <color name="ok">#FF2E9E62</color>
+    <color name="error">#FFD93838</color>
+    <!-- Onda al tocar una pestaña (también desde Android 12): oscura sobre el tema claro. -->
+    <color name="nav_ripple">#1F000000</color>
+</resources>

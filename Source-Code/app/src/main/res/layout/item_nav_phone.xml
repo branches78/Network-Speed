@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Pestaña de la barra inferior del teléfono: icono de 24 dp dentro de una píldora de 64 × 32 dp y el
+  nombre debajo. NavBar.kt pinta la píldora, los colores y el efecto ondulado (solo dentro de la píldora).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="4dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:minWidth="72dp"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/navPill"
+        android:layout_width="64dp"
+        android:layout_height="32dp"
+        android:duplicateParentState="true">
+
+        <ImageView
+            android:id="@+id/navIcon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/navLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:singleLine="true"
+        android:textSize="11sp" />
+</LinearLayout>

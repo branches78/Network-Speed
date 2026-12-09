@@ -2,14 +2,19 @@
 <resources>
     <dimen name="page_padding_h">20dp</dimen>
     <dimen name="page_padding_v">16dp</dimen>
+    <!-- Separación de "Cambiar servidor" del borde de abajo (y del derecho en la TV). -->
+    <dimen name="st_change_margin">12dp</dimen>
     <dimen name="title_size">24sp</dimen>
     <dimen name="body_size">16sp</dimen>
     <dimen name="button_text">18sp</dimen>
     <dimen name="url_size">26sp</dimen>
     <dimen name="brand_icon">30dp</dimen>
     <dimen name="brand_text">18sp</dimen>
-    <!-- TV: margen de seguridad (overscan, ~5 %) y ancho del riel de pestañas. -->
-    <dimen name="tv_safe_h">40dp</dimen>
+    <dimen name="brand_gap">10dp</dimen>
+    <!-- TV: margen inferior de seguridad (overscan, ~5 %) y margen lateral de la barra y el contenido. -->
     <dimen name="tv_safe_v">27dp</dimen>
-    <dimen name="rail_width">280dp</dimen>
+    <dimen name="tv_bar_h">58dp</dimen>
+    <dimen name="card_title">17sp</dimen>
+    <!-- Logo del encabezado de Acerca de: del mismo tamaño que el texto del título (title_size). -->
+    <dimen name="about_icon">24dp</dimen>
 </resources>

@@ -49,19 +49,17 @@ object InternetConfig {
     }
 
     /**
-     * Colores de la app que deben estar desde el primer dibujado: sin esto, con el sistema en modo
-     * oscuro la página se ve un momento casi negra (su tema oscuro) hasta que corre el script del final.
-     * También oculta la gráfica de relleno que trae app.svg en Download/Upload (puntos fijos que
-     * parecen un test ya hecho); el motor la borra y dibuja la real al medir, y esa no se oculta.
-     * Y muestra desde el inicio el medidor con su escala (grupo UI-*) en lugar de la intro de la página
-     * (aro azul con el logo de OpenSpeedTest, grupo intro-*), que el motor solo cambiaba al empezar.
+     * Estilos que deben estar desde el primer dibujado: el fondo de la app (sin esto, con el sistema
+     * en modo oscuro la página se ve un momento casi negra hasta que corre el script del final), y la
+     * interfaz original de OpenSpeedTest oculta (su dibujo, la animación de carga y los créditos). El
+     * script ([PageTweaks]) dibuja encima la interfaz de la app y se lleva a ella el medidor original.
+     * El dibujo original no se quita con display:none: el motor sigue escribiendo en él y el medidor
+     * usa sus símbolos y su degradado.
      */
-    private const val EARLY_STYLE = "<style>html,body{background-color:#101826!important}" +
-        ".Cards{fill:#1B2638!important}.main-Gaugebg{stroke:#1B2638!important}" +
-        "#graphc1>polygon[points^=\"0,50 0.00,16.91 3.51,43.13 \"]," +
-        "#graphc2>polygon[points^=\"0,50 0.00,16.91 3.51,43.13 \"]{display:none}" +
-        "#intro-Desk,#intro-Mob{display:none!important}" +
-        "#UI-Desk,#UI-Mob{display:block!important;opacity:1!important}</style>"
+    private const val EARLY_STYLE = "<style>html,body{background-color:#101826!important;overflow:hidden}" +
+        "#OpenSpeedtest,#OpenSpeedTest-UI{position:absolute!important;left:0!important;top:0!important;" +
+        "width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}" +
+        "#loading_app,.Credits{display:none!important}</style>"
 
     /**
      * Añade los colores de la app al <head> y [tweaksScript] al final de la página (también para
@@ -69,45 +67,54 @@ object InternetConfig {
      */
     fun injectTweaks(html: String, tweaksScript: String): String {
         require(html.contains("</body>")) { "index.html: </body> no encontrado" }
-        return html.replaceFirst("</head>", "$EARLY_STYLE\n</head>")
-            .replaceFirst("</body>", "<script>$tweaksScript</script>\n</body>")
+        // Los colores salen de la paleta actual de la app (Material You desde Android 12).
+        val style = PageColors.apply(EARLY_STYLE)
+        val script = PageColors.apply(tweaksScript)
+        return html.replaceFirst("</head>", "$style\n</head>")
+            .replaceFirst("</body>", "<script>$script</script>\n</body>")
     }
 }
 
 /**
- * Ajustes de la página de OpenSpeedTest dentro de la app (pestaña Internet y pruebas entre dispositivos):
- *  - oculta el botón de modo oscuro (luna/sol), el botón de opciones "<...>" y la IP;
- *  - muestra los créditos con los colores de la app y en su idioma (sus enlaces abren el navegador);
- *  - desactiva los enlaces a openspeedtest.com (toda la interfaz estaba dentro de un enlace, por eso
- *    el foco naranja del control remoto caía sobre el logo y se veía cortado);
- *  - redibuja el botón Start más grande y con texto traducido ("Iniciar prueba"), y le da el foco;
- *  - mientras la prueba corre, ese mismo botón aparece debajo del medidor como "Detener prueba", y al
- *    terminar como "Repetir prueba" (la página original no permite detener ni repetir sin recargar);
- *    avisa a la app con OSTApp.started() / finished() / stop() / repeat().
+ * Interfaz de la prueba dentro de la app (pestaña Internet y pruebas entre dispositivos), igual en
+ * TV y en teléfono; solo cambia la distribución según la orientación:
+ *  - horizontal: descarga a la izquierda, el medidor original de OpenSpeedTest al centro y subida a
+ *    la derecha (carga); debajo, ping y jitter, las calidades de video y el servidor;
+ *  - vertical: el medidor arriba, descarga y carga lado a lado debajo, y lo demás igual.
+ * La interfaz original queda oculta (ver [InternetConfig.injectTweaks]); el motor sigue escribiendo
+ * en ella y de ahí se leen los resultados. Las piezas del medidor (arco y escala) se mueven a la
+ * interfaz nueva, así que el motor las anima como siempre.
+ *  - En el centro del medidor hay un botón redondo: "Iniciar prueba", "Detener prueba" mientras corre
+ *    y "Repetir prueba" al terminar (la velocidad en vivo ya se ve a los lados). Si hubo un error de
+ *    red, se avisa en lugar del servidor. Avisa a la app con OSTApp.started() / finished() / stop() /
+ *    repeat().
+ *  - Las calidades (SD, HD, FHD, 2K, 4K y 8K) se encienden según la velocidad de descarga.
+ *  - No muestra nada de OpenSpeedTest: los créditos están en la pestaña Acerca de.
  * Es defensivo: si la página de un servidor es de otra versión y falta algo, simplemente lo ignora.
  */
 object PageTweaks {
     private const val JS_INTERFACE = "OSTApp"
     const val PRESS_ENTER = "document.dispatchEvent(new KeyboardEvent('keypress',{key:'Enter'}))"
 
-    /** Script completo con los textos del botón en el idioma de la app. */
-    fun script(startLabel: String, stopLabel: String, againLabel: String, credits: List<String>? = null): String {
-        val cr = credits?.joinToString(",", prefix = ",cr:[", postfix = "]") { jsString(it) }.orEmpty()
-        return "window.__ostLabels={start:${jsString(startLabel)},stop:${jsString(stopLabel)},again:${jsString(againLabel)}$cr};$JS"
-    }
+    /** Script completo con los textos de la interfaz en el idioma de la app. */
+    fun script(
+        startLabel: String,
+        stopLabel: String,
+        againLabel: String,
+        downLabel: String,
+        upLabel: String,
+        errorLabel: String,
+    ): String =
+        "window.__ostLabels={start:${jsString(startLabel)},stop:${jsString(stopLabel)},again:${jsString(againLabel)}," +
+            "down:${jsString(downLabel)},up:${jsString(upLabel)},error:${jsString(errorLabel)}};$JS"
 
     fun script(context: Context): String = script(
         context.getString(R.string.start_test_full),
         context.getString(R.string.stop_test),
         context.getString(R.string.run_again),
-        // Línea de créditos en el idioma de la app: [enlace 1, texto, enlace 2, texto]. El aviso de
-        // copyright se deja tal cual.
-        listOf(
-            context.getString(R.string.credits_name),
-            context.getString(R.string.credits_is),
-            context.getString(R.string.credits_oss),
-            context.getString(R.string.credits_end),
-        ),
+        context.getString(R.string.label_download),
+        context.getString(R.string.label_upload),
+        context.getString(R.string.error_title),
     )
 
     private fun jsString(s: String): String =
@@ -154,97 +161,126 @@ object PageTweaks {
         }, JS_INTERFACE)
     }
 
-    // Un solo botón que cambia según el estado: "Iniciar prueba" -> "Detener prueba" (mientras corre,
-    // debajo del medidor, en lugar de la barra de progreso fina, que se oculta desde el principio)
-    // -> "Repetir prueba" (al terminar). Al empezar pasa al medidor de inmediato y aparece con él.
-    // Geometría (unidades del SVG de la página), centrada donde estaba el botón original:
-    // escritorio/TV (viewBox 586x346) y móvil (viewBox 295.9x363.3, entre el medidor y las tarjetas).
+    // Tamaños: todo se mide en --u (1 % del ancho del medidor, --g), que se ajusta a la ventana: así
+    // la misma interfaz sirve para TV y teléfono. viewBox del medidor: el área que ocupa en el dibujo
+    // de escritorio de app.svg (arco, escala y textos), con el centro del arco en (147.3, 170.5).
     const val JS = """(function(){
 if(window.__ostTweaks)return;window.__ostTweaks=true;
-var L=window.__ostLabels||{start:'Start',stop:'Stop',again:'Start'};
-var css='#nightmode,#daymode,#nightmode-Mob,#daymode-Mob,#settingsDesk,#settingsMob,#ipDesk,#ipMob{display:none!important}'
-+'.ostBtn,.ostBtn:focus,a,a:focus{outline:none!important}'
-+'.ostBtn:focus{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #3DA6FF)}'
-+'html,body{background-color:#101826!important}'
-+'.Credits,.Credits a{color:#A9B6C8!important}.Credits{padding:4px 12px}'
-+'.ostServer{fill:#A9B6C8;font-size:12px;font-family:Roboto-Medium,Roboto;font-weight:500;text-anchor:middle}'
-+'.Cards{fill:#1B2638!important}.main-Gaugebg{stroke:#1B2638!important}.progressbg{stroke:#24324A!important}'
-+'.uiBg,.oDoLive-Status,.oDo-Meter{fill:#A9B6C8!important}'
-+'.oDoLive-Speed,.rtext,.rtextnum,.rtextmbms,.jitter-Mob,.ConnectError{fill:#F2F5F9!important}';
+var L=window.__ostLabels||{start:'Start',stop:'Stop',again:'Start',down:'Download',up:'Upload',error:'Error'};
+var css='#ns{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*7);'
++'color:#F2F5F9;font-family:"Google Sans Flex","Google Sans Text","Google Sans",Roboto,sans-serif;--g:min(38vw,66vh);--u:calc(var(--g)/100);'
++'-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}'
++'#ns [hidden]{display:none!important}'
++'.nsMain{display:grid;grid-template-columns:1fr var(--g) 1fr;align-items:center;width:100%}'
++'.nsSide{text-align:center}'
++'.nsNum{font-size:calc(var(--u)*22);font-weight:500;line-height:1}'
++'.nsMbps{font-size:calc(var(--u)*5.5);font-weight:500;margin-top:calc(var(--u)*3)}'
++'.nsLbl{font-size:calc(var(--u)*7);font-weight:500;margin-top:calc(var(--u)*2);text-transform:uppercase}'
++'.nsGauge{position:relative;width:var(--g)}'
++'#nsGauge{display:block;width:100%;height:auto;overflow:visible}'
++'.nsGo{position:absolute;left:50.1%;top:54.6%;width:calc(var(--g)*.46);height:calc(var(--g)*.46);transform:translate(-50%,-50%);margin:0;padding:0 calc(var(--u)*4);'
++'border-radius:50%;border:calc(var(--u)*1.2) solid transparent;background:#3DA6FF;background-clip:padding-box;'
++'color:#101826;font:inherit;font-size:calc(var(--u)*6.4);font-weight:500;line-height:1.2;outline:none;cursor:pointer}'
++'.nsGo:focus{border-color:#F2F5F9}'
++'.nsBot{display:flex;flex-direction:column;align-items:center}'
++'.nsRow{display:flex;justify-content:center;gap:calc(var(--u)*6)}.nsRow+.nsRow{margin-top:calc(var(--u)*4)}'
++'.nsChip{display:inline-flex;align-items:center;gap:calc(var(--u)*2);background:#1B2638;border-radius:calc(var(--u)*2.4);'
++'padding:calc(var(--u)*1.6) calc(var(--u)*3.6);font-size:calc(var(--u)*5);white-space:nowrap}'
++'.nsChip b{font-weight:500;margin-left:calc(var(--u)*1.5)}'
++'.nsIco{width:1.2em;height:1.2em;fill:none;stroke:#3DA6FF;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
++'.nsQs{gap:calc(var(--u)*4.5);font-size:calc(var(--u)*4.4);font-weight:500}'
++'.nsQ{display:inline-flex;align-items:center;gap:calc(var(--u)*1.6)}'
++'.nsQ i{width:1em;height:1em;border-radius:50%;background:#24324A;display:inline-block}'
++'.nsQ i.on{background:#4CD08A}'
++'.nsServer{font-size:calc(var(--u)*4);color:#A9B6C8;margin-top:calc(var(--u)*2.5);min-height:1.3em}.nsServer.err{color:#FF6B6B}'
++'@media (orientation:portrait){#ns{--g:min(86vw,48vh)}'
++'.nsMain{grid-template-columns:1fr 1fr;width:var(--g)}'
++'.nsGauge{grid-column:1/3;grid-row:1;margin-bottom:calc(var(--u)*6)}.nsDown{grid-row:2;grid-column:1}.nsUp{grid-row:2;grid-column:2}'
++'.nsNum{font-size:calc(var(--u)*14)}.nsMbps{font-size:calc(var(--u)*4.4);margin-top:calc(var(--u)*2)}.nsLbl{font-size:calc(var(--u)*5)}'
++'.nsRow{gap:calc(var(--u)*4)}.nsChip{font-size:calc(var(--u)*4.4)}.nsQs{gap:calc(var(--u)*3);font-size:calc(var(--u)*3.8)}.nsServer{font-size:calc(var(--u)*3.6)}}'
++'.main-Gaugebg{stroke:#1B2638!important}.oDo-Meter{fill:#A9B6C8!important}'
++'.oDoLive-Speed,.oDoLive-Status{display:none}';
 var st=document.createElement('style');st.textContent=css;(document.head||document.documentElement).appendChild(st);
 var XL='http://www.w3.org/1999/xlink';
-var GEO={startButtonDesk:['UI-Desk',64.6,291.4,168,42],startButtonMob:['UI-Mob',76.6,260,144,36]};
+var QUAL=[['SD',3],['HD',5],['FHD',10],['2K',15],['4K',25],['8K',100]];
 var autoRun=location.search.toLowerCase().indexOf('run')>=0;
 var state=autoRun?'running':'idle';
-var ready=false,focused=false,placed=false,notified=false,allDone=false;
+var moved=false,shown='',notified=false,allDone=false,failed=false,server='',tick=0;
+function E(id){return document.getElementById(id);}
 function app(m){if(window.OSTApp&&window.OSTApp[m])window.OSTApp[m]();}
-function label(t){var s=document.getElementById('playButton');if(!s)return;var x=s.querySelector('text');if(x)x.textContent=t;}
-function hideProgress(){
-['progressStatus-Desk','progressStatus-Mob'].forEach(function(id){var p=document.getElementById(id);if(p)p.style.display='none';});
-document.querySelectorAll('use').forEach(function(u){var h=u.getAttributeNS(XL,'href')||u.getAttribute('href');if(h==='#progressBar')u.style.display='none';});}
-function start(){if(state==='idle'){state='running';if(ready){label(L.stop);place();}}}
+function txt(id){var e=E(id);return e?(e.textContent||'').trim():'';}
+function num(t){var n=parseFloat(t);return isNaN(n)?null:n;}
+function vis(id){var e=E(id);return !!e&&e.style.display==='block';}
+function side(cls,id,label){return '<div class="nsSide '+cls+'"><div class="nsNum" id="'+id+'">0.00</div><div class="nsMbps">Mbps</div><div class="nsLbl">'+label+'</div></div>';}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+var q='';QUAL.forEach(function(x,i){q+='<span class="nsQ">'+x[0]+'<i id="nsQ'+i+'"></i></span>';});
+var ico='<svg class="nsIco" viewBox="0 0 24 24"><path d="';
+var ui=document.createElement('div');ui.id='ns';
+ui.innerHTML='<div class="nsMain">'+side('nsDown','nsDownV',esc(L.down))
++'<div class="nsGauge"><svg id="nsGauge" viewBox="12 35 270 248"></svg>'
++'<button id="nsGo" class="nsGo" type="button"></button></div>'
++side('nsUp','nsUpV',esc(L.up))+'</div>'
++'<div class="nsBot"><div class="nsRow"><span class="nsChip">'+ico+'M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"/></svg>Ping<b id="nsPing">0</b>&nbsp;ms</span>'
++'<span class="nsChip">'+ico+'M3 12h4l3-8 4 16 3-8h4"/></svg>Jitter<b id="nsJit">0</b>&nbsp;ms</span></div>'
++'<div class="nsRow"><span class="nsChip nsQs">'+q+'</span></div>'
++'<div class="nsServer" id="nsServer"></div></div>';
+document.body.appendChild(ui);
+E('nsGo').addEventListener('click',onButton);
+// El motor empieza con Enter (lo envía la app con el control remoto) o con este botón.
+document.addEventListener('keypress',function(e){if(e.key==='Enter')start();},true);
+function start(){if(state==='idle'){state='running';render();}}
 function onButton(){
-if(state==='idle'){start();}
+if(state==='idle'){document.dispatchEvent(new KeyboardEvent('keypress',{key:'Enter'}));}
 else if(state==='running'){if(window.OSTApp)app('stop');else location.replace(location.pathname);}
 else{if(window.OSTApp)app('repeat');else location.reload();}}
-function setup(){
-var s=document.getElementById('playButton');if(!s)return false;
-s.setAttribute('viewBox','0 0 400 100');
-var r=s.querySelector('rect');if(r){r.setAttribute('x','4');r.setAttribute('y','4');r.setAttribute('width','392');r.setAttribute('height','92');r.setAttribute('rx','16');r.setAttribute('ry','16');}
-var x=s.querySelector('text');if(x){x.setAttribute('x','200');x.setAttribute('y','64');x.textContent=state==='running'?L.stop:L.start;}
-Object.keys(GEO).forEach(function(id){var b=document.getElementById(id),g=GEO[id];if(!b)return;
-b.setAttribute('x',g[1]);b.setAttribute('y',g[2]);b.setAttribute('width',g[3]);b.setAttribute('height',g[4]);
-b.setAttribute('tabindex','0');b.setAttribute('class','startButton ostBtn');b.addEventListener('click',onButton);});
-document.addEventListener('keypress',function(e){if(e.key==='Enter')start();},true);
-hideProgress();
-// La intro está oculta: el botón pasa ya al grupo del medidor y el centro empieza sin "...".
-place();
-var o=document.getElementById('oDoLiveSpeed');if(o&&state==='idle'&&o.textContent==='...')o.textContent='';
-// El motor escribe "All done" varias veces al cerrar la prueba: se borra en cuanto aparece (antes
-// de dibujarse) y se recuerda que terminó.
-var st0=document.getElementById('oDoLiveStatus');
-if(st0&&window.MutationObserver)new MutationObserver(function(){
-if((st0.textContent||'').indexOf('All done')>=0){allDone=true;st0.textContent='';}
-}).observe(st0,{childList:true,characterData:true,subtree:true});
-server();
+// Arco y escala del dibujo de escritorio. La velocidad en vivo del centro se oculta: ya se ve a los
+// lados y quedaría detrás del botón.
+function move(){
+var g=E('nsGauge'),meter=document.querySelector('#UI-Desk use.oDo-Meter');
+var parts=['mainGaugebg-Desk','mainGaugeBlue-Desk','mainGaugeWhite-Desk'].map(E);
+if(!g||!meter||!parts[0]||!parts[1]||!parts[2])return false;
+parts.concat([meter]).forEach(function(e){g.appendChild(e);});
 return true;}
-function credits(){var c=document.querySelector('.Credits');if(!c||!L.cr||L.cr.length!==4)return;
-var a=c.querySelectorAll('a'),p=c.querySelector('p');if(a.length<2||!p)return;var a1=a[0],a2=a[1];
-a1.textContent=L.cr[0];a2.textContent=L.cr[2];
-while(c.firstChild&&c.firstChild!==p)c.removeChild(c.firstChild);
-c.insertBefore(a1,p);c.insertBefore(document.createTextNode(L.cr[1]),p);c.insertBefore(a2,p);c.insertBefore(document.createTextNode(L.cr[3]),p);}
-credits();
-function server(){
-var t=(window.OSTApp&&window.OSTApp.serverLabel)?String(window.OSTApp.serverLabel()):'';if(!t)return;
-var d=document.querySelector('svg.Desktop');
-if(d&&!d.querySelector('.ostServer')){var x=document.createElementNS('http://www.w3.org/2000/svg','text');
-x.setAttribute('class','ostServer');x.setAttribute('x','446.45');x.setAttribute('y','333');x.textContent=t;d.appendChild(x);}
-// En vertical las tarjetas llegan al borde del SVG: se alarga un poco para dejar el texto pegado bajo el ping.
-var v=document.querySelector('svg.Mobile');
-if(v&&!v.querySelector('.ostServer')){v.setAttribute('viewBox','0 0 295.9 380');var y=document.createElementNS('http://www.w3.org/2000/svg','text');
-y.setAttribute('class','ostServer');y.setAttribute('x','148.15');y.setAttribute('y','376');y.style.fontSize='10px';y.textContent=t;v.appendChild(y);}}
+// El motor escribe "All done" varias veces al cerrar la prueba: se borra en cuanto aparece y se
+// recuerda que terminó.
+var watched=false;
+function watch(){var s=E('oDoLiveStatus');if(!s||!window.MutationObserver)return!!s;
+new MutationObserver(function(){if((s.textContent||'').indexOf('All done')>=0){allDone=true;s.textContent='';}})
+.observe(s,{childList:true,characterData:true,subtree:true});return true;}
+function render(){
+var b=E('nsGo');b.textContent=state==='idle'?L.start:state==='running'?L.stop:L.again;
+var sv=E('nsServer');sv.textContent=failed?L.error:server;sv.className=failed?'nsServer err':'nsServer';}
 // En pantallas táctiles no se da el foco por código: el resaltado quedaría fijo sin usar el control remoto.
 var TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
-function focusVisible(){if(TOUCH)return true;var ok=false;Object.keys(GEO).forEach(function(id){var b=document.getElementById(id);if(!b||ok)return;var r=b.getBoundingClientRect();if(r.width>0&&r.height>0){b.focus();ok=true;}});return ok;}
-function place(){
-if(placed)return;placed=true;
-Object.keys(GEO).forEach(function(id){var b=document.getElementById(id),g=document.getElementById(GEO[id][0]);if(!b||!g)return;
-g.appendChild(b);b.style.display='';b.style.opacity='1';});
-focused=false;}
+function focusButton(){if(!TOUCH)E('nsGo').focus();}
+// El foco puesto antes de que la página lo tenga no se dibuja: se vuelve a poner cuando la app se lo da.
+window.addEventListener('focus',focusButton);
+function update(){
+var live=num(txt('oDoLiveSpeed')),stt=txt('oDoLiveStatus');
+var ph=stt.indexOf('Milliseconds')>=0?'ping':vis('downSymbolDesk')?'down':vis('upSymbolDesk')?'up':'';
+var run=state==='running';
+var dRes=num(txt('downResult')),uRes=num(txt('upRestxt'));
+E('nsDownV').textContent=dRes!==null?txt('downResult'):(run&&ph==='down'&&live!==null?txt('oDoLiveSpeed'):'0.00');
+E('nsUpV').textContent=uRes!==null?txt('upRestxt'):(run&&ph==='up'&&live!==null?txt('oDoLiveSpeed'):'0.00');
+var p=txt('pingResult'),j=txt('jitterDesk');
+E('nsPing').textContent=num(p)!==null?p:'0';E('nsJit').textContent=num(j)!==null?j:'0';
+var d=dRes!==null?dRes:(run&&ph==='down'&&live!==null?live:0);
+QUAL.forEach(function(x,i){E('nsQ'+i).className=d>=x[1]?'on':'';});}
+render();
 setInterval(function(){
-document.querySelectorAll('a').forEach(function(a){if(a.closest('.Credits')){a.setAttribute('tabindex','-1');return;}a.removeAttribute('href');a.removeAttributeNS(XL,'href');a.removeAttribute('target');a.setAttribute('tabindex','-1');});
-if(!ready)ready=setup();
-if(!ready)return;
-if(!focused)focused=focusVisible();
-var s=document.getElementById('oDoLiveStatus');var t=s?(s.textContent||''):'';
+tick++;
+if(tick%5===1)document.querySelectorAll('a').forEach(function(a){a.removeAttribute('href');a.removeAttributeNS(XL,'href');a.removeAttribute('target');a.setAttribute('tabindex','-1');});
+if(!moved)moved=move();
+if(!watched)watched=watch();
+if(!server&&window.OSTApp&&window.OSTApp.serverLabel){server=String(window.OSTApp.serverLabel());render();}
+var s=E('oDoLiveStatus');var t=s?(s.textContent||''):'';
 if(state==='idle'&&t)start();
 if(t.indexOf('All done')>=0){allDone=true;s.textContent='';t='';}
-if(state!=='done'&&(allDone||t.indexOf('Check your network')>=0)){
-state='done';label(L.again);place();focusVisible();app('finished');return;}
-if(state==='running'){
-if(!notified){notified=true;app('started');}
-if(!placed){label(L.stop);place();}}
-},300);
+if(state!=='done'&&(allDone||t.indexOf('Check your network')>=0)){failed=!allDone;state='done';render();app('finished');}
+if(state==='running'&&!notified){notified=true;app('started');}
+update();
+if(shown!==state){shown=state;focusButton();}
+},100);
 })();"""
 }
 

@@ -9,4 +9,8 @@
     <dimen name="url_size">28sp</dimen>
     <dimen name="brand_icon">32dp</dimen>
     <dimen name="brand_text">18sp</dimen>
+    <dimen name="card_title">20sp</dimen>
+    <!-- Logo del encabezado de Acerca de: del mismo tamaño que el texto del título (title_size). -->
+    <dimen name="about_icon">30dp</dimen>
+    <dimen name="st_change_margin">24dp</dimen>
 </resources>

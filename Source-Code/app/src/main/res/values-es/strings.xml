@@ -3,12 +3,25 @@
     <string name="tab_internet">Internet</string>
     <string name="tab_server">Servidor</string>
     <string name="tab_devices">Dispositivos</string>
+    <string name="tab_about">Acerca de</string>
+
+    <!-- Acerca de -->
+    <string name="about_version">Versión %1$s</string>
+    <string name="about_engine_title">Motor de la prueba</string>
+    <string name="about_engine_body">Se distribuye con la licencia MIT. “OpenSpeedTest” es una marca de sus autores.</string>
+    <string name="about_show_license">Ver licencia</string>
+    <string name="about_hide_license">Ocultar licencia</string>
+    <string name="about_internet_title">Servidores de internet</string>
+    <string name="about_internet_body">La pestaña Internet mide contra los servidores públicos de prueba de velocidad de Cloudflare (speed.cloudflare.com). Network Speed no está afiliada a Cloudflare.</string>
+    <string name="about_privacy_title">Privacidad</string>
+    <string name="about_privacy_body">Sin cuentas, anuncios ni analítica. Los resultados de las pruebas no salen de este dispositivo.</string>
 
     <!-- Internet -->
     <string name="start_test_full">Iniciar prueba</string>
+    <string name="label_download">Descarga</string>
+    <string name="label_upload">Carga</string>
     <string name="stop_test">Detener prueba</string>
     <string name="run_again">Repetir prueba</string>
-    <string name="test_hint_tv">OK: iniciar o detener la prueba · Atrás: detener · Izquierda: menú</string>
     <string name="server_label">Servidor: %1$s</string>
     <string name="server_internet">Cloudflare</string>
     <string name="change_server">Cambiar servidor</string>
@@ -61,4 +74,7 @@
     <string name="credits_is">" es un software "</string>
     <string name="credits_oss">libre y de código abierto</string>
     <string name="credits_end">" para medir la velocidad de la red."</string>
+    <string name="theme_auto">Tema: automático</string>
+    <string name="theme_light">Tema: claro</string>
+    <string name="theme_dark">Tema: oscuro</string>
 </resources>

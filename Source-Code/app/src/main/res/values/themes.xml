@@ -5,6 +5,8 @@
         <!-- La app dibuja de borde a borde y aplica los márgenes del sistema (cámara, barras) en código. -->
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@color/nav_bg</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:textColorPrimary">@color/text</item>
         <item name="android:textColorSecondary">@color/text_dim</item>
@@ -52,6 +54,7 @@
 
     <style name="BigButton.Primary">
         <item name="android:background">@drawable/btn_primary_bg</item>
+        <item name="android:textColor">@color/on_primary</item>
         <item name="android:gravity">center</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
@@ -69,38 +72,35 @@
         <item name="android:singleLine">true</item>
     </style>
 
-    <!-- Pestaña de la barra inferior (teléfono). -->
-    <style name="NavItem">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:layout_margin">4dp</item>
-        <item name="android:paddingTop">6dp</item>
-        <item name="android:paddingBottom">6dp</item>
-        <item name="android:gravity">center</item>
-        <item name="android:drawablePadding">2dp</item>
-        <item name="android:drawableTint">@color/nav_item</item>
-        <item name="android:textColor">@color/nav_item</item>
-        <item name="android:textSize">12sp</item>
+    <!-- Botón dentro de una tarjeta ("Ver licencia"), centrado. -->
+    <style name="CardButton" parent="SmallButton">
+        <item name="android:layout_gravity">center_horizontal</item>
+        <item name="android:background">@drawable/btn_card_bg</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:background">@drawable/nav_item_bg</item>
-        <item name="android:focusable">true</item>
-        <item name="android:clickable">true</item>
-        <item name="android:singleLine">true</item>
     </style>
 
-    <!-- Pestaña del riel lateral (TV). -->
-    <style name="NavItem.Tv">
+    <!-- Tarjeta de la pestaña Acerca de. -->
+    <style name="CardTitle">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_weight">0</item>
-        <item name="android:layout_margin">0dp</item>
-        <item name="android:layout_marginTop">6dp</item>
-        <item name="android:layout_marginBottom">6dp</item>
-        <item name="android:minHeight">56dp</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:gravity">center</item>
-        <item name="android:drawablePadding">14dp</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">@dimen/card_title</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="CardBody" parent="Body">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+
+    <style name="Card">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:background">@drawable/card_bg</item>
     </style>
 </resources>

@@ -3,20 +3,20 @@
     <item android:state_focused="true">
         <shape>
             <corners android:radius="10dp" />
-            <solid android:color="@color/accent" />
+            <solid android:color="@color/primary_btn_focused" />
             <stroke android:width="3dp" android:color="@color/text" />
         </shape>
     </item>
     <item android:state_pressed="true">
         <shape>
             <corners android:radius="10dp" />
-            <solid android:color="@color/accent" />
+            <solid android:color="@color/primary_btn_focused" />
         </shape>
     </item>
     <item>
         <shape>
             <corners android:radius="10dp" />
-            <solid android:color="#FF1F7ACC" />
+            <solid android:color="@color/primary_btn" />
             <stroke android:width="3dp" android:color="@android:color/transparent" />
         </shape>
     </item>
