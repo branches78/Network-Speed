@@ -134,11 +134,28 @@ class MainActivity : Activity() {
         val previous = current
         current = target
         slideTo(previous, target)
-        // Teléfono: en Acerca de ya están el logo y el nombre, así que se ocultan los de arriba (sin
-        // mover nada más). En la TV el logo de la barra se queda.
-        if (!isTv) findViewById<View>(R.id.brand).visibility = if (target == TAB_ABOUT) View.INVISIBLE else View.VISIBLE
+        if (!isTv) showBrand(target != TAB_ABOUT)
         navBar.setSelected(target)
         if (resumed) tabs[target].onShow()
+    }
+
+    /**
+     * Teléfono: en Acerca de ya están el logo y el nombre, así que se quitan los de arriba y la
+     * pestaña usa también ese espacio (así su contenido cabe sin desplazarse). El botón de tema se
+     * baja lo mismo que sube el contenido, para que no se mueva. En la TV el logo de la barra se queda.
+     */
+    private fun showBrand(show: Boolean) {
+        val brand = findViewById<View>(R.id.brand)
+        val themeButton = findViewById<View?>(R.id.themeButton)
+        if (show) {
+            themeButton?.translationY = 0f
+        } else {
+            // Alto del logo con sus márgenes; se mide aquí por si aún no se ha dibujado (app abierta en Acerca de).
+            brand.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            val lp = brand.layoutParams as android.view.ViewGroup.MarginLayoutParams
+            themeButton?.translationY = (brand.measuredHeight + lp.topMargin + lp.bottomMargin).toFloat()
+        }
+        brand.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     /**

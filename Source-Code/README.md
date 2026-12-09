@@ -6,7 +6,7 @@ La prueba usa el motor y el medidor de [SpeedTest by OpenSpeedTest™](https://g
 
 ## Qué hace
 
-Cuatro pestañas: en el teléfono, en una barra abajo (en Acerca de se oculta el logo de arriba, porque ya está en la página); en la TV, en una barra arriba con el logo a la derecha. En la TV, al cambiar de pestaña el contenido se desliza a la izquierda o a la derecha, como indica la guía de pestañas de Android TV.
+Cuatro pestañas: en el teléfono, en una barra abajo (en Acerca de se quita el logo de arriba, porque ya está en la página, y la pestaña usa ese espacio); en la TV, en una barra arriba con el logo a la derecha. En la TV, al cambiar de pestaña el contenido se desliza a la izquierda o a la derecha, como indica la guía de pestañas de Android TV.
 
 | Pestaña | Para qué sirve |
 | --- | --- |
