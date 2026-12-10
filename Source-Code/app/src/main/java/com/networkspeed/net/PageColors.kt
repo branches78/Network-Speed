@@ -3,14 +3,14 @@ package com.networkspeed.net
 import android.content.Context
 
 /**
- * Colores de la página de OpenSpeedTest dentro de la app.
+ * Colors of the OpenSpeedTest page inside the app.
  *
- * Los estilos que se inyectan en la página ([InternetConfig.injectTweaks]) están escritos con la
- * paleta de respaldo de values/colors.xml. Desde Android 12 la app usa los colores del sistema
- * (Material You), así que antes de inyectarlos se cambia cada color de respaldo por el actual.
+ * The styles injected into the page ([InternetConfig.injectTweaks]) are written with the
+ * fallback palette from values/colors.xml. From Android 12 on the app uses the system colors
+ * (Material You), so before injecting them each fallback color is replaced with the current one.
  */
 object PageColors {
-    /** Color de respaldo escrito en los estilos -> recurso que lo reemplaza. */
+    /** Fallback color written in the styles -> resource that replaces it. */
     private val RESOURCES = mapOf(
         "#101826" to R.color.bg,
         "#1B2638" to R.color.surface,
@@ -27,12 +27,12 @@ object PageColors {
     @Volatile
     private var replacements: Map<String, String> = emptyMap()
 
-    /** Lee los colores actuales (los del sistema o los de respaldo). Se llama al abrir la app. */
+    /** Reads the current colors (the system's or the fallback ones). Called when the app opens. */
     fun load(context: Context) {
         replacements = RESOURCES.mapValues { (_, res) -> String.format("#%06X", context.getColor(res) and 0xFFFFFF) }
     }
 
-    /** Cambia en [text] cada color de respaldo por el actual, en una sola pasada. */
+    /** Replaces every fallback color in [text] with the current one, in a single pass. */
     fun apply(text: String): String {
         val map = replacements
         if (map.isEmpty()) return text

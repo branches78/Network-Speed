@@ -26,8 +26,8 @@ android {
         resValues = true
     }
 
-    // Firma del release: los datos de la keystore están en Source-Code/keystore.properties
-    // (fuera de git). Ver README.md, sección "Compilar".
+    // Release signing: the keystore details are in Source-Code/keystore.properties
+    // (not in git). See README.md, "Building" section.
     signingConfigs {
         if (keystoreProps != null) {
             create("release") {
@@ -40,7 +40,7 @@ android {
     }
 
     buildTypes {
-        // La versión de prueba se instala junto al release: otro paquete y otro nombre.
+        // The debug build installs next to the release: different package and name.
         debug {
             applicationIdSuffix = ".debug"
             resValue("string", "app_name", "Network Speed Debug")
@@ -68,9 +68,9 @@ kotlin {
     }
 }
 
-// Copia la interfaz web (Source-Code/web: index.html + assets/) dentro del APK, en assets/web/.
-// Así la app usa siempre la misma versión de la web que el resto del proyecto, sin duplicar archivos.
-// Se excluyen "downloading" (30 MB) y "upload": el servidor embebido los genera en memoria.
+// Copies the web UI (Source-Code/web: index.html + assets/) into the APK, under assets/web/.
+// This way the app always uses the same web version as the rest of the project, without duplicate files.
+// "downloading" (30 MB) and "upload" are excluded: the embedded server generates them in memory.
 val webDir = rootProject.projectDir.resolve("web")
 val syncWebAssets by tasks.registering(Sync::class) {
     from(webDir) {
@@ -84,9 +84,9 @@ val syncWebAssets by tasks.registering(Sync::class) {
 
 tasks.named("preBuild") { dependsOn(syncWebAssets) }
 
-// Cada APK compilado se copia a <repo>/Releases con un nombre claro:
-//   Releases/Debug Releases/NetworkSpeed-<versión>-debug.apk
-//   Releases/APK Releases/NetworkSpeed-<versión>-release.apk
+// Every built APK is copied to <repo>/Releases with a clear name:
+//   Releases/Debug Releases/NetworkSpeed-<version>-debug.apk
+//   Releases/APK Releases/NetworkSpeed-<version>-release.apk
 val appVersion = android.defaultConfig.versionName
 mapOf("debug" to "Debug Releases", "release" to "APK Releases").forEach { (type, folder) ->
     val cap = type.replaceFirstChar { it.uppercase() }
@@ -100,11 +100,11 @@ mapOf("debug" to "Debug Releases", "release" to "APK Releases").forEach { (type,
     tasks.matching { it.name == "assemble$cap" }.configureEach { finalizedBy(copyApk) }
 }
 
-// Sin keystore.properties el release saldría sin firmar (no se puede instalar): mejor fallar con un aviso claro.
+// Without keystore.properties the release would be unsigned (it can't be installed): better to fail with a clear message.
 tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     doFirst {
         if (keystoreProps == null) throw GradleException(
-            "Falta ${keystoreFile.path}: el release necesita la keystore para firmarse (ver README.md)."
+            "Missing ${keystoreFile.path}: the release build needs the keystore to be signed (see README.md)."
         )
     }
 }
@@ -113,7 +113,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 }
 
-// Las pruebas leen la web directamente desde Source-Code/web.
+// The tests read the web UI directly from Source-Code/web.
 tasks.withType<Test>().configureEach {
     systemProperty("webRoot", webDir.absolutePath)
 }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Teléfono: logo centrado bajo la cámara, contenido y barra de pestañas abajo. -->
+<!-- Phone: logo centered below the camera, content, and the tab bar at the bottom. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
@@ -24,8 +24,8 @@
         <include layout="@layout/view_tabs_content" />
 
         <!--
-          Botón de tema (automático, claro, oscuro): esquina superior izquierda, debajo del logo, sobre
-          el contenido de todas las pestañas. Solo en el teléfono; ver AppTheme.kt.
+          Theme button (automatic, light, dark): top-left corner, below the logo, above the
+          content of every tab. Phone only; see AppTheme.kt.
         -->
         <ImageButton
             android:id="@+id/themeButton"
@@ -43,9 +43,9 @@
     </FrameLayout>
 
     <!--
-      Barra inferior: ocupa todo el ancho, sobre el fondo de la app. Las pestañas (item_nav_phone) se
-      reparten el ancho con el mismo espacio alrededor de cada una (NavBar.kt). 10 dp arriba y 2 dp
-      abajo, más el margen de la barra de navegación del sistema (MainActivity.applySystemInsets).
+      Bottom bar: full width, over the app background. The tabs (item_nav_phone) share the
+      width with the same space around each one (NavBar.kt). 10 dp on top and 2 dp at the
+      bottom, plus the system navigation bar inset (MainActivity.applySystemInsets).
     -->
     <LinearLayout
         android:id="@+id/nav"

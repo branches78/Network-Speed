@@ -18,18 +18,18 @@ import android.widget.LinearLayout
 import android.widget.Space
 import android.widget.TextView
 
-/** Una pestaña de la barra: icono y nombre. */
+/** A tab in the bar: icon and label. */
 class NavTab(val icon: Int, val label: Int)
 
 /**
- * Barra de pestañas. En el teléfono es la barra inferior ([PhoneNavBar]) y en la TV la barra
- * superior ([TvNavBar]). [items] son las vistas que se tocan o reciben el foco del control remoto.
+ * Tab bar. On the phone it's the bottom bar ([PhoneNavBar]) and on TV the top
+ * bar ([TvNavBar]). [items] are the views that are tapped or take remote-control focus.
  */
 abstract class NavBar {
     abstract val items: List<View>
     abstract fun setSelected(index: Int)
 
-    /** El foco del control remoto entró o salió de la barra (solo importa en la TV). */
+    /** Remote-control focus entered or left the bar (only matters on TV). */
     open fun onFocusChanged() {}
 
     companion object {
@@ -39,11 +39,11 @@ abstract class NavBar {
 }
 
 /**
- * Teléfono: barra inferior al estilo de WhatsApp.
- *  - Las pestañas se reparten el ancho con el mismo espacio alrededor de cada una (space-around).
- *  - Activa: icono y nombre en el color de acento, en SemiBold (600), y la píldora con el fondo de acento.
- *  - Inactivas: icono y nombre en gris (Medium, 500) y la píldora transparente.
- *  - El color de la píldora cambia con una animación y el efecto ondulado queda dentro de la píldora.
+ * Phone: WhatsApp-style bottom bar.
+ *  - The tabs share the width with the same space around each one (space-around).
+ *  - Active: icon and label in the accent color, SemiBold (600), and the pill with the accent background.
+ *  - Inactive: icon and label in gray (Medium, 500) and a transparent pill.
+ *  - The pill color changes with an animation and the ripple stays inside the pill.
  */
 private class PhoneNavBar(activity: MainActivity, tabs: List<NavTab>) : NavBar() {
 
@@ -60,7 +60,7 @@ private class PhoneNavBar(activity: MainActivity, tabs: List<NavTab>) : NavBar()
         val bar = activity.findViewById<LinearLayout>(R.id.nav)
         val inflater = LayoutInflater.from(activity)
         val radius = activity.resources.displayMetrics.density * 16
-        // space-around: medio espacio en los extremos y un espacio entero entre pestañas.
+        // space-around: half a space at the ends and a full space between tabs.
         fun space(weight: Float) = bar.addView(Space(activity), LinearLayout.LayoutParams(0, 0, weight))
         items = tabs.mapIndexed { i, tab ->
             space(if (i == 0) 1f else 2f)
@@ -118,11 +118,11 @@ private class PhoneNavBar(activity: MainActivity, tabs: List<NavTab>) : NavBar()
 }
 
 /**
- * TV: barra superior, con las pestañas centradas y el logo a la derecha. Cada pestaña es icono + nombre; una píldora de 37 dp queda detrás de la
- * pestaña abierta y se desliza hasta la nueva (ajustando su ancho) en 250 ms.
- *  - Control sobre las pestañas: píldora blanca y la pestaña abierta casi negra.
- *  - Control en otra parte: píldora con el fondo de acento y la pestaña abierta en el color de acento.
- *  - Inactivas en gris. Cada pestaña cambia de color a medida que la píldora la cubre, no de golpe.
+ * TV: top bar, with the tabs centered and the logo on the right. Each tab is icon + label; a 37 dp pill sits behind the
+ * open tab and slides to the new one (adjusting its width) in 250 ms.
+ *  - Focus on the tabs: white pill and the open tab near-black.
+ *  - Focus elsewhere: pill with the accent background and the open tab in the accent color.
+ *  - Inactive tabs in gray. Each tab changes color as the pill covers it, not all at once.
  */
 private class TvNavBar(activity: MainActivity, tabs: List<NavTab>) : NavBar() {
 
@@ -151,17 +151,17 @@ private class TvNavBar(activity: MainActivity, tabs: List<NavTab>) : NavBar() {
             row.addView(item)
             item
         }
-        // Las pestañas van centradas en la barra; si llegan a tocar el logo (a la derecha), se corren
-        // a la izquierda lo justo para dejar 24 dp de separación.
+        // The tabs are centered in the bar; if they would touch the logo (on the right), they shift
+        // left just enough to leave 24 dp between them.
         val nav = activity.findViewById<View>(R.id.nav)
         val brand = activity.findViewById<View>(R.id.brand)
         val gap = activity.resources.displayMetrics.density * 24
-        // Se mide en la barra completa: su aviso llega cuando las pestañas y el logo ya están colocados.
+        // Measured on the whole bar: its callback arrives once the tabs and the logo are laid out.
         activity.findViewById<View>(R.id.navBar).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             val overlap = nav.right + gap - brand.left
             nav.translationX = if (overlap > 0) -minOf(overlap, nav.left.toFloat()) else 0f
         }
-        // Al medir (o cambiar el tamaño del texto) la píldora se coloca sin animación.
+        // When measuring (or when the text size changes) the pill is placed without animation.
         row.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             if (slide?.isRunning != true && selected >= 0) {
                 val item = items[selected]
@@ -200,7 +200,7 @@ private class TvNavBar(activity: MainActivity, tabs: List<NavTab>) : NavBar() {
 
     override fun onFocusChanged() = paint()
 
-    /** Colores de la píldora y de cada pestaña según cuánto la cubre la píldora ahora. */
+    /** Colors of the pill and of each tab depending on how much the pill covers it now. */
     private fun paint() {
         val onBar = items.any { it.hasFocus() }
         pill.color = if (onBar) pillFocused else accentBg
@@ -218,7 +218,7 @@ private class TvNavBar(activity: MainActivity, tabs: List<NavTab>) : NavBar() {
     }
 }
 
-/** Píldora de la barra de la TV: un rectángulo redondeado (radio = la mitad del alto) en [pillX]. */
+/** TV bar pill: a rounded rectangle (radius = half the height) at [pillX]. */
 class PillView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     var pillX = 0f
         private set
@@ -240,9 +240,9 @@ class PillView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
-    // Sin esto, con match_parent dentro de un contenedor wrap_content la píldora pedía todo el ancho
-    // disponible: la barra ocupaba la pantalla entera y dejaba el logo fuera. Así no pide nada y
-    // toma el tamaño de las pestañas.
+    // Without this, with match_parent inside a wrap_content container the pill asked for all the
+    // available width: the bar took the whole screen and pushed the logo out. This way it asks for nothing and
+    // takes the size of the tabs.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         setMeasuredDimension(resolveSize(0, widthMeasureSpec), resolveSize(0, heightMeasureSpec))
     }
@@ -261,7 +261,7 @@ class PillView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     }
 }
 
-/** Pestañas de la app, en orden. */
+/** App tabs, in order. */
 val APP_TABS = listOf(
     NavTab(R.drawable.ic_tab_internet, R.string.tab_internet),
     NavTab(R.drawable.ic_tab_server, R.string.tab_server),

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tarjeta de Acerca de. En la TV las tarjetas reciben el foco (para leerlas con el control remoto). -->
+<!-- About card. On TV the cards take focus (so they can be read with the remote). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape>

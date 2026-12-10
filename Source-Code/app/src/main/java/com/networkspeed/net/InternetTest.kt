@@ -11,20 +11,20 @@ import java.io.IOException
 import java.io.InputStream
 
 /**
- * Prueba de velocidad de internet con el mismo motor e interfaz web de OpenSpeedTest.
+ * Internet speed test with the same OpenSpeedTest engine and web UI.
  *
- * El repositorio solo trae la versión para red local. Para medir internet se usa la misma página
- * (index.html + assets/ incluidos en el APK), con la lista de servidores apuntando a los
- * endpoints públicos de speed.cloudflare.com, que aceptan peticiones desde cualquier origen (CORS *).
+ * The repository only ships the local-network version. To test the internet the same page is used
+ * (index.html + assets/ bundled in the APK), with the server list pointing to the
+ * public speed.cloudflare.com endpoints, which accept requests from any origin (CORS *).
  */
 object InternetConfig {
     private const val CLOUDFLARE = "https://speed.cloudflare.com"
 
-    // El motor añade "?n=<aleatorio>" al final de cada URL; el parámetro "r=" lo absorbe.
-    // Cloudflare limita cada descarga a menos de 100 MB: se piden 25 MB por conexión, en bucle.
-    // Ping: POST vacío a /__up. Cloudflare lo responde en ~3 ms; una descarga de 0 bytes (/__down)
-    // pasa por un programa que tarda ~19 ms más y eso inflaba el ping (GET sobre /__up devuelve 400).
-    // Un POST sin cuerpo ni Content-Type no necesita petición CORS previa.
+    // The engine appends "?n=<random>" to every URL; the "r=" parameter absorbs it.
+    // Cloudflare caps each download below 100 MB: 25 MB are requested per connection, in a loop.
+    // Ping: empty POST to /__up. Cloudflare answers it in ~3 ms; a 0-byte download (/__down)
+    // goes through a program that takes ~19 ms more and that inflated the ping (GET on /__up returns 400).
+    // A POST with no body or Content-Type doesn't need a CORS preflight.
     private const val SERVER_LIST = """var openSpeedTestServerList = [
         {"ServerName":"Cloudflare", "Download":"$CLOUDFLARE/__down?bytes=25000000&r=", "Upload":"$CLOUDFLARE/__up?r=", "Ping":"$CLOUDFLARE/__up?r=", "ServerIcon":"DefaultIcon"}
       ];"""
@@ -34,8 +34,8 @@ object InternetConfig {
     private val pingMethodRegex = Regex("""var pingMethod = "[A-Za-z]+";""")
 
     /**
-     * Devuelve index.html con los servidores de Cloudflare en lugar de los de la red local y con
-     * [tweaksScript] (ver [PageTweaks.script]) inyectado al final.
+     * Returns index.html with the Cloudflare servers instead of the local-network ones and with
+     * [tweaksScript] (see [PageTweaks.script]) injected at the end.
      */
     fun patchIndex(html: String, tweaksScript: String): String {
         require(listRegex.containsMatchIn(html)) { "index.html: openSpeedTestServerList no encontrado" }
@@ -49,12 +49,12 @@ object InternetConfig {
     }
 
     /**
-     * Estilos que deben estar desde el primer dibujado: el fondo de la app (sin esto, con el sistema
-     * en modo oscuro la página se ve un momento casi negra hasta que corre el script del final), y la
-     * interfaz original de OpenSpeedTest oculta (su dibujo, la animación de carga y los créditos). El
-     * script ([PageTweaks]) dibuja encima la interfaz de la app y se lleva a ella el medidor original.
-     * El dibujo original no se quita con display:none: el motor sigue escribiendo en él y el medidor
-     * usa sus símbolos y su degradado.
+     * Styles that must be there from the first frame: the app background (without it, with the system
+     * in dark mode the page looks almost black for a moment until the script at the end runs), and the
+     * original OpenSpeedTest UI hidden (its drawing, the loading animation and the credits). The
+     * script ([PageTweaks]) draws the app's UI on top and moves the original gauge into it.
+     * The original drawing isn't removed with display:none: the engine keeps writing to it and the gauge
+     * uses its symbols and gradient.
      */
     private const val EARLY_STYLE = "<style>html,body{background-color:#101826!important;overflow:hidden}" +
         "#OpenSpeedtest,#OpenSpeedTest-UI{position:absolute!important;left:0!important;top:0!important;" +
@@ -62,12 +62,12 @@ object InternetConfig {
         "#loading_app,.Credits{display:none!important}</style>"
 
     /**
-     * Añade los colores de la app al <head> y [tweaksScript] al final de la página (también para
-     * pruebas contra servidores locales).
+     * Adds the app colors to <head> and [tweaksScript] at the end of the page (also for
+     * tests against local servers).
      */
     fun injectTweaks(html: String, tweaksScript: String): String {
         require(html.contains("</body>")) { "index.html: </body> no encontrado" }
-        // Los colores salen de la paleta actual de la app (Material You desde Android 12).
+        // The colors come from the app's current palette (Material You from Android 12 on).
         val style = PageColors.apply(EARLY_STYLE)
         val script = PageColors.apply(tweaksScript)
         return html.replaceFirst("</head>", "$style\n</head>")
@@ -76,27 +76,27 @@ object InternetConfig {
 }
 
 /**
- * Interfaz de la prueba dentro de la app (pestaña Internet y pruebas entre dispositivos), igual en
- * TV y en teléfono; solo cambia la distribución según la orientación:
- *  - horizontal: descarga a la izquierda, el medidor original de OpenSpeedTest al centro y subida a
- *    la derecha (carga); debajo, ping y jitter, las calidades de video y el servidor;
- *  - vertical: el medidor arriba, descarga y carga lado a lado debajo, y lo demás igual.
- * La interfaz original queda oculta (ver [InternetConfig.injectTweaks]); el motor sigue escribiendo
- * en ella y de ahí se leen los resultados. Las piezas del medidor (arco y escala) se mueven a la
- * interfaz nueva, así que el motor las anima como siempre.
- *  - En el centro del medidor hay un botón redondo: "Iniciar prueba", "Detener prueba" mientras corre
- *    y "Repetir prueba" al terminar (la velocidad en vivo ya se ve a los lados). Si hubo un error de
- *    red, se avisa en lugar del servidor. Avisa a la app con OSTApp.started() / finished() / stop() /
+ * Test UI inside the app (Internet tab and tests between devices), the same on
+ * TV and phone; only the layout changes with the orientation:
+ *  - landscape: download on the left, the original OpenSpeedTest gauge in the center and upload on
+ *    the right; below, ping and jitter, the video qualities and the server;
+ *  - portrait: the gauge on top, download and upload side by side below, and the rest the same.
+ * The original UI stays hidden (see [InternetConfig.injectTweaks]); the engine keeps writing
+ * to it and the results are read from there. The gauge pieces (arc and scale) are moved to the
+ * new UI, so the engine animates them as usual.
+ *  - In the center of the gauge there's a round button: "Start test", "Stop test" while running
+ *    and "Run test again" when finished (the live speed is already shown on the sides). If there was a
+ *    network error, it is shown instead of the server. It notifies the app with OSTApp.started() / finished() / stop() /
  *    repeat().
- *  - Las calidades (SD, HD, FHD, 2K, 4K y 8K) se encienden según la velocidad de descarga.
- *  - No muestra nada de OpenSpeedTest: los créditos están en la pestaña Acerca de.
- * Es defensivo: si la página de un servidor es de otra versión y falta algo, simplemente lo ignora.
+ *  - The qualities (SD, HD, FHD, 2K, 4K and 8K) light up according to the download speed.
+ *  - It shows nothing from OpenSpeedTest: the credits are in the About tab.
+ * It is defensive: if a server's page is from another version and something is missing, it just ignores it.
  */
 object PageTweaks {
     private const val JS_INTERFACE = "OSTApp"
     const val PRESS_ENTER = "document.dispatchEvent(new KeyboardEvent('keypress',{key:'Enter'}))"
 
-    /** Script completo con los textos de la interfaz en el idioma de la app. */
+    /** Full script with the UI texts in the app's language. */
     fun script(
         startLabel: String,
         stopLabel: String,
@@ -121,9 +121,9 @@ object PageTweaks {
         "'" + s.replace("\\", "\\\\").replace("'", "\\'").replace("<", "\\x3c").replace("\n", " ") + "'"
 
     /**
-     * La página avisa a la app (siempre en el hilo principal): [onStarted] al empezar la prueba,
-     * [onFinished] al terminar, [onStop] al pulsar "Detener prueba" y [onRepeat] al pulsar
-     * "Repetir prueba". La página pide [labelProvider] ("Servidor: …") para mostrarlo bajo el ping.
+     * The page notifies the app (always on the main thread): [onStarted] when the test starts,
+     * [onFinished] when it ends, [onStop] when "Stop test" is pressed and [onRepeat] when
+     * "Run test again" is pressed. The page asks for [labelProvider] ("Server: …") to show it below the ping.
      */
     @SuppressLint("JavascriptInterface", "AddJavascriptInterface")
     fun listen(
@@ -135,7 +135,7 @@ object PageTweaks {
         labelProvider: () -> String,
     ) {
         web.addJavascriptInterface(object {
-            // Se llama desde el hilo de JavaScript: labelProvider solo lee un valor @Volatile.
+            // Called from the JavaScript thread: labelProvider only reads a @Volatile value.
             @JavascriptInterface
             fun serverLabel(): String = labelProvider()
 
@@ -161,9 +161,9 @@ object PageTweaks {
         }, JS_INTERFACE)
     }
 
-    // Tamaños: todo se mide en --u (1 % del ancho del medidor, --g), que se ajusta a la ventana: así
-    // la misma interfaz sirve para TV y teléfono. viewBox del medidor: el área que ocupa en el dibujo
-    // de escritorio de app.svg (arco, escala y textos), con el centro del arco en (147.3, 170.5).
+    // Sizes: everything is measured in --u (1 % of the gauge width, --g), which adapts to the window: this way
+    // the same UI works for TV and phone. Gauge viewBox: the area it takes in the desktop
+    // drawing of app.svg (arc, scale and texts), with the arc center at (147.3, 170.5).
     const val JS = """(function(){
 if(window.__ostTweaks)return;window.__ostTweaks=true;
 var L=window.__ostLabels||{start:'Start',stop:'Stop',again:'Start',down:'Download',up:'Upload',error:'Error'};
@@ -226,23 +226,23 @@ ui.innerHTML='<div class="nsMain">'+side('nsDown','nsDownV',esc(L.down))
 +'<div class="nsServer" id="nsServer"></div></div>';
 document.body.appendChild(ui);
 E('nsGo').addEventListener('click',onButton);
-// El motor empieza con Enter (lo envía la app con el control remoto) o con este botón.
+// The engine starts with Enter (sent by the app from the remote control) or with this button.
 document.addEventListener('keypress',function(e){if(e.key==='Enter')start();},true);
 function start(){if(state==='idle'){state='running';render();}}
 function onButton(){
 if(state==='idle'){document.dispatchEvent(new KeyboardEvent('keypress',{key:'Enter'}));}
 else if(state==='running'){if(window.OSTApp)app('stop');else location.replace(location.pathname);}
 else{if(window.OSTApp)app('repeat');else location.reload();}}
-// Arco y escala del dibujo de escritorio. La velocidad en vivo del centro se oculta: ya se ve a los
-// lados y quedaría detrás del botón.
+// Arc and scale from the desktop drawing. The live speed in the center is hidden: it's already shown on the
+// sides and would sit behind the button.
 function move(){
 var g=E('nsGauge'),meter=document.querySelector('#UI-Desk use.oDo-Meter');
 var parts=['mainGaugebg-Desk','mainGaugeBlue-Desk','mainGaugeWhite-Desk'].map(E);
 if(!g||!meter||!parts[0]||!parts[1]||!parts[2])return false;
 parts.concat([meter]).forEach(function(e){g.appendChild(e);});
 return true;}
-// El motor escribe "All done" varias veces al cerrar la prueba: se borra en cuanto aparece y se
-// recuerda que terminó.
+// The engine writes "All done" several times when closing the test: it is cleared as soon as it appears and
+// the finish is remembered.
 var watched=false;
 function watch(){var s=E('oDoLiveStatus');if(!s||!window.MutationObserver)return!!s;
 new MutationObserver(function(){if((s.textContent||'').indexOf('All done')>=0){allDone=true;s.textContent='';}})
@@ -250,10 +250,10 @@ new MutationObserver(function(){if((s.textContent||'').indexOf('All done')>=0){a
 function render(){
 var b=E('nsGo');b.textContent=state==='idle'?L.start:state==='running'?L.stop:L.again;
 var sv=E('nsServer');sv.textContent=failed?L.error:server;sv.className=failed?'nsServer err':'nsServer';}
-// En pantallas táctiles no se da el foco por código: el resaltado quedaría fijo sin usar el control remoto.
+// On touch screens focus isn't given in code: the highlight would stay stuck without using the remote.
 var TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 function focusButton(){if(!TOUCH)E('nsGo').focus();}
-// El foco puesto antes de que la página lo tenga no se dibuja: se vuelve a poner cuando la app se lo da.
+// Focus set before the page has it isn't drawn: it is set again when the app gives it focus.
 window.addEventListener('focus',focusButton);
 function update(){
 var live=num(txt('oDoLiveSpeed')),stt=txt('oDoLiveStatus');
@@ -285,8 +285,8 @@ if(shown!==state){shown=state;focusButton();}
 }
 
 /**
- * Sirve la web incluida en el APK bajo un origen https propio (el dominio reservado para esto en
- * Android), sin servidor HTTP: el WebView pide los archivos y se responden desde assets/.
+ * Serves the web UI bundled in the APK under its own https origin (the domain Android reserves
+ * for this), without an HTTP server: the WebView requests the files and they are answered from assets/.
  */
 object LocalWeb {
     const val HOST = "appassets.androidplatform.net"
@@ -311,10 +311,10 @@ object LocalWeb {
     }
 
     /**
-     * Prueba contra un servidor de la red: se carga su dirección ([baseUrl]), pero la página
-     * (index.html) y sus archivos (assets/) se responden desde el APK, para que la interfaz sea
-     * siempre la misma que la de la pestaña Internet. Todo lo demás (/downloading, /upload) va al
-     * servidor real, desde su propio origen: sin problemas de CORS.
+     * Test against a network server: its address ([baseUrl]) is loaded, but the page
+     * (index.html) and its files (assets/) are answered from the APK, so the UI is
+     * always the same as the Internet tab's. Everything else (/downloading, /upload) goes to the
+     * real server, from its own origin: no CORS problems.
      */
     fun interceptServerPage(context: Context, url: Uri, baseUrl: String): WebResourceResponse? {
         val base = Uri.parse(baseUrl)
@@ -338,7 +338,7 @@ object LocalWeb {
             val type = mimeType(asset)
             WebResourceResponse(type.substringBefore(';'), if (type.contains("charset")) "utf-8" else null, body)
         } catch (_: IOException) {
-            null // si falta algún archivo en el APK, se pide al servidor
+            null // if a file is missing from the APK, it is requested from the server
         }
     }
 
@@ -347,13 +347,13 @@ object LocalWeb {
 }
 
 /**
- * Al terminar, el motor escribe "OpenSpeedTest™" en el centro del medidor; dentro de la app el
- * centro queda vacío (los resultados están en las tarjetas). Se aplica al servir el archivo desde
- * el APK; el archivo web original no cambia. Si no tiene lo esperado, se sirve sin cambios.
+ * When finished, the engine writes "OpenSpeedTest™" in the center of the gauge; inside the app the
+ * center stays empty (the results are in the cards). Applied when serving the file from
+ * the APK; the original web file doesn't change. If it doesn't contain what's expected, it is served unchanged.
  */
 object EngineText {
     private const val ENGINE = "web/assets/js/app-2.5.4.min.js"
-    // En el archivo aparece tal cual: fb=Ba+"\u2122" (barra invertida incluida).
+    // It appears in the file as is: fb=Ba+"\u2122" (backslash included).
     private const val ENGINE_NAME = """fb=Ba+"\u2122""""
 
     fun open(context: Context, asset: String): InputStream =

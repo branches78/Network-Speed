@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Direcciones escritas a mano y detección del propio dispositivo (pestaña Dispositivos). */
+/** Hand-typed addresses and detection of the device itself (Devices tab). */
 class UtilTest {
 
     @Test

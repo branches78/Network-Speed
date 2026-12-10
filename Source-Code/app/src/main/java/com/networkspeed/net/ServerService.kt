@@ -18,8 +18,8 @@ import android.os.PowerManager
 import kotlin.concurrent.thread
 
 /**
- * Modo servidor como servicio en primer plano: sigue sirviendo la prueba aunque se cambie de
- * pestaña, se salga de la app o se apague la pantalla. Se detiene desde la pestaña o la notificación.
+ * Server mode as a foreground service: keeps serving the test even when switching
+ * tabs, leaving the app or turning off the screen. It is stopped from the tab or the notification.
  */
 class ServerService : Service() {
 
@@ -38,10 +38,10 @@ class ServerService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private var advertiser: ServiceAdvertiser? = null
 
-    /** Nombre con el que este servidor aparece en la red (para no listarse a sí mismo). */
+    /** Name this server shows on the network (so it doesn't list itself). */
     val advertisedName: String? get() = advertiser?.registeredName
 
-    /** true si no se pudo anunciar en la red: los demás equipos no lo verán solos en su lista. */
+    /** true if it couldn't announce itself on the network: other devices won't see it in their list on their own. */
     val advertiseFailed: Boolean get() = advertiser?.failed == true
     private var wifiLock: WifiManager.WifiLock? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -54,14 +54,14 @@ class ServerService : Service() {
         super.onCreate()
         current = this
         lastError = null
-        // startForegroundService() exige llamar a startForeground() enseguida, también si la orden
-        // resulta ser "detener".
+        // startForegroundService() requires calling startForeground() right away, even if the command
+        // turns out to be "stop".
         goForeground(getString(R.string.server_starting))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            // "Detener" desde una notificación vieja no debe llegar a arrancar el servidor.
+            // "Stop" from an old notification must not end up starting the server.
             stopSelf()
         } else if (!started) {
             started = true
@@ -99,8 +99,8 @@ class ServerService : Service() {
     }
 
     /**
-     * Vuelve a leer las IP del dispositivo (pueden cambiar si cambia la red o el router asigna otra)
-     * y actualiza el estado y la notificación si cambiaron. Llamar en el hilo principal.
+     * Re-reads the device IPs (they can change if the network changes or the router assigns another one)
+     * and updates the status and the notification if they changed. Call on the main thread.
      */
     fun refreshUrls() {
         val running = state as? State.Running ?: return
@@ -111,14 +111,14 @@ class ServerService : Service() {
         notificationManager().notify(NOTIFICATION_ID, buildNotification(getString(R.string.notif_running, where)))
     }
 
-    // --- Apagado por inactividad ------------------------------------------------------------------
+    // --- Idle shutdown ----------------------------------------------------------------------------
 
     private var lastActivity = 0L
     private var lastTraffic = 0L
 
     /**
-     * Cada 30 s: si hay conexiones abiertas o pasaron datos desde la última revisión, hubo actividad.
-     * Tras [IDLE_TIMEOUT_MS] sin actividad, el servidor se apaga solo.
+     * Every 30 s: if there are open connections or data went through since the last check, there was activity.
+     * After [IDLE_TIMEOUT_MS] without activity, the server shuts itself down.
      */
     private val idleCheck = object : Runnable {
         override fun run() {
@@ -151,7 +151,7 @@ class ServerService : Service() {
         super.onDestroy()
     }
 
-    // --- Notificación -----------------------------------------------------------------------------
+    // --- Notification -----------------------------------------------------------------------------
 
     private fun goForeground(text: String) {
         val notification = buildNotification(text)
@@ -194,7 +194,7 @@ class ServerService : Service() {
             .build()
     }
 
-    // --- Recursos ---------------------------------------------------------------------------------
+    // --- Resources --------------------------------------------------------------------------------
 
     private fun acquireLocks() {
         val wifi = applicationContext.getSystemService(WIFI_SERVICE) as WifiManager
@@ -205,7 +205,7 @@ class ServerService : Service() {
         }.getOrNull()
     }
 
-    /** Nombre que este servidor pide anunciar en la red (la red puede confirmarlo con otro). */
+    /** Name this server asks to announce on the network (the network may confirm a different one). */
     val announceName: String get() = deviceName()
 
     private fun deviceName(): String =
@@ -217,19 +217,19 @@ class ServerService : Service() {
         private const val NOTIFICATION_ID = 1
         private const val ACTION_STOP = "com.networkspeed.net.STOP_SERVER"
 
-        /** Servicio en marcha (o null). Solo se lee y escribe en el hilo principal. */
+        /** Running service (or null). Only read and written on the main thread. */
         var current: ServerService? = null
             private set
 
-        /** Motivo del último fallo al arrancar, para mostrarlo en la pestaña. */
+        /** Reason for the last start failure, to show it in the tab. */
         var lastError: String? = null
             private set
 
-        /** true si el último servidor se apagó solo por inactividad (para avisarlo en la pestaña). */
+        /** true if the last server shut itself down for inactivity (to say so in the tab). */
         var stoppedForInactivity = false
             private set
 
-        /** Minutos sin actividad tras los que el servidor se apaga solo. */
+        /** Minutes without activity after which the server shuts itself down. */
         const val IDLE_MINUTES = 15
         private const val IDLE_TIMEOUT_MS = IDLE_MINUTES * 60_000L
         private const val IDLE_CHECK_MS = 30_000L

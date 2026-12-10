@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sin copia en la nube ni traspaso a otro dispositivo: la lista de servidores es de esta red local. -->
+<!-- No cloud backup or device transfer: the server list belongs to this local network. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" path="." />

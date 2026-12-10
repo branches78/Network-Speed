@@ -93,7 +93,7 @@ class SpeedTestServerTest {
 
     @Test
     fun reachabilityProbe() {
-        // Así decide la pestaña Dispositivos qué servidores recientes siguen activos.
+        // This is how the Devices tab decides which recent servers are still up.
         assertTrue(Util.isServerReachable("http://127.0.0.1:$port"))
         val closedPort = java.net.ServerSocket(0).use { it.localPort }
         assertEquals(false, Util.isServerReachable("http://127.0.0.1:$closedPort", timeoutMs = 500))
@@ -112,7 +112,7 @@ class SpeedTestServerTest {
             )
             assertEquals("HTTP/1.1 200 OK", input.readLine())
             while (input.readLine().isNotEmpty()) { /* cabeceras */ }
-            // 2) Segunda petición por la misma conexión
+            // 2) Second request on the same connection
             out.write("HEAD /downloading HTTP/1.1\r\nHost: x\r\n\r\n".toByteArray())
             assertEquals("HTTP/1.1 200 OK", input.readLine())
             val headers = generateSequence { input.readLine()?.takeIf { it.isNotEmpty() } }.toList()

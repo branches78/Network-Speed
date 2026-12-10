@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TV: barra de pestañas arriba (pestañas centradas, logo a la derecha) y el contenido debajo. -->
+<!-- TV: tab bar on top (tabs centered, logo on the right) and the content below. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
@@ -8,9 +8,9 @@
     android:orientation="vertical">
 
     <!--
-      Barra superior: todo el ancho, 58 dp a cada lado, 28 dp arriba, 16 dp abajo y 40 dp de alto.
-      Las pestañas van centradas y el logo a la derecha; si no caben sin tocar el logo, NavBar.kt las
-      corre a la izquierda lo justo.
+      Top bar: full width, 58 dp on each side, 28 dp on top, 16 dp at the bottom and 40 dp tall.
+      The tabs are centered and the logo is on the right; if they don't fit without touching the logo,
+      NavBar.kt shifts them left just enough.
     -->
     <FrameLayout
         android:id="@+id/navBar"
@@ -22,7 +22,7 @@
         android:layout_marginBottom="16dp"
         tools:ignore="InconsistentLayout">
 
-        <!-- Pestañas (item_nav_tv) con la píldora detrás; las añade y anima NavBar.kt. -->
+        <!-- Tabs (item_nav_tv) with the pill behind them; NavBar.kt adds and animates them. -->
         <FrameLayout
             android:id="@+id/nav"
             android:layout_width="wrap_content"

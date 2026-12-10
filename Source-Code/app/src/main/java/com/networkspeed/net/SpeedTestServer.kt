@@ -20,18 +20,18 @@ import kotlin.concurrent.thread
 import kotlin.random.Random
 
 /**
- * Servidor HTTP/1.1 mínimo que hace lo mismo que la configuración NGINX de OpenSpeedTest:
+ * Minimal HTTP/1.1 server that does the same as OpenSpeedTest's NGINX configuration:
  *
- *  - `GET /`             → la interfaz web (index.html + assets/) empaquetada en el APK.
- *  - `GET /downloading`  → 30 MiB de datos aleatorios generados en memoria (prueba de descarga).
- *  - `POST /upload`      → lee y descarta el cuerpo (prueba de subida). `GET /upload` sirve para el ping.
- *  - `OPTIONS *`         → respuesta CORS, para que otras páginas puedan usarlo con `?Host=`.
+ *  - `GET /`             → the web UI (index.html + assets/) bundled in the APK.
+ *  - `GET /downloading`  → 30 MiB of random data generated in memory (download test).
+ *  - `POST /upload`      → reads and discards the body (upload test). `GET /upload` is used for the ping.
+ *  - `OPTIONS *`         → CORS response, so other pages can use it with `?Host=`.
  *
- * Se escribió a mano (sin NanoHTTPD) porque NanoHTTPD guarda los POST en archivos temporales, lo que
- * falsea la velocidad de subida. Aquí el cuerpo se lee y se descarta directamente del socket.
+ * Hand-written (no NanoHTTPD) because NanoHTTPD stores POST bodies in temporary files, which
+ * skews the upload speed. Here the body is read and discarded straight from the socket.
  */
 /**
- * @param openAsset abre un archivo de la web por su ruta (p. ej. "web/index.html"), o lanza IOException.
+ * @param openAsset opens a web file by its path (e.g. "web/index.html"), or throws IOException.
  */
 class SpeedTestServer(private val openAsset: (String) -> InputStream) {
 
@@ -51,7 +51,7 @@ class SpeedTestServer(private val openAsset: (String) -> InputStream) {
 
     val isRunning: Boolean get() = serverSocket?.isClosed == false
 
-    /** Arranca en [preferredPort] o en el siguiente libre. Devuelve el puerto usado. */
+    /** Starts on [preferredPort] or the next free one. Returns the port used. */
     @Throws(IOException::class)
     fun start(preferredPort: Int = DEFAULT_PORT): Int {
         if (isRunning) return port
@@ -79,8 +79,8 @@ class SpeedTestServer(private val openAsset: (String) -> InputStream) {
             while (!ss.isClosed) {
                 try {
                     val client = ss.accept()
-                    // Límite de conexiones: un equipo de la red no puede agotar la memoria abriendo miles.
-                    // Se cuenta al aceptar (no al empezar a atender) para que una ráfaga no supere el límite.
+                    // Connection limit: a device on the network can't exhaust memory by opening thousands.
+                    // Counted on accept (not when handling starts) so a burst can't exceed the limit.
                     if (activeConnections.incrementAndGet() > MAX_CONNECTIONS) {
                         activeConnections.decrementAndGet()
                         runCatching { client.close() }
@@ -121,7 +121,7 @@ class SpeedTestServer(private val openAsset: (String) -> InputStream) {
         val headers: Map<String, String>,
     )
 
-    /** Atiende una conexión ya contada en [activeConnections] (se descuenta al terminar). */
+    /** Handles a connection already counted in [activeConnections] (released when done). */
     private fun serve(socket: Socket) {
         clients += socket
         try {
@@ -139,7 +139,7 @@ class SpeedTestServer(private val openAsset: (String) -> InputStream) {
                 if (!keepAlive) break
             }
         } catch (_: IOException) {
-            // Cliente desconectado o prueba cancelada: es lo normal al terminar cada fase.
+            // Client disconnected or test cancelled: normal at the end of each phase.
         } finally {
             activeConnections.decrementAndGet()
             clients -= socket
@@ -148,7 +148,7 @@ class SpeedTestServer(private val openAsset: (String) -> InputStream) {
     }
 
     private fun handle(req: Request, input: InputStream, out: OutputStream, scratch: ByteArray): Boolean {
-        // Siempre consumimos el cuerpo para poder reutilizar la conexión (keep-alive).
+        // Always consume the body so the connection can be reused (keep-alive).
         val bodyOk = consumeBody(req, input, scratch)
         val keepAlive = bodyOk && wantsKeepAlive(req)
 
@@ -198,21 +198,21 @@ class SpeedTestServer(private val openAsset: (String) -> InputStream) {
         return if (req.version == "HTTP/1.0") connection == "keep-alive" else connection != "close"
     }
 
-    /** Lee y descarta el cuerpo de la petición. Devuelve false si no se pudo delimitar. */
+    /** Reads and discards the request body. Returns false if its length couldn't be determined. */
     private fun consumeBody(req: Request, input: InputStream, scratch: ByteArray): Boolean {
         if (req.headers["transfer-encoding"]?.contains("chunked", ignoreCase = true) == true) {
             while (true) {
                 val sizeLine = readLine(input) ?: return false
                 val size = sizeLine.substringBefore(';').trim().toLongOrNull(16) ?: return false
                 if (size == 0L) {
-                    // Trailers opcionales hasta la línea vacía.
+                    // Optional trailers up to the empty line.
                     while (true) {
                         val trailer = readLine(input) ?: return false
                         if (trailer.isEmpty()) return true
                     }
                 }
                 discard(input, size, scratch)
-                readLine(input) // CRLF tras cada bloque
+                readLine(input) // CRLF after each chunk
             }
         }
         val length = req.headers["content-length"]?.trim()?.toLongOrNull() ?: return true
@@ -232,7 +232,7 @@ class SpeedTestServer(private val openAsset: (String) -> InputStream) {
 
     private fun readRequest(input: InputStream): Request? {
         var line = readLine(input) ?: return null
-        while (line.isEmpty()) line = readLine(input) ?: return null // CRLF sobrantes entre peticiones
+        while (line.isEmpty()) line = readLine(input) ?: return null // stray CRLFs between requests
         val parts = line.split(' ')
         if (parts.size < 3) throw IOException("Bad request line")
         val headers = HashMap<String, String>()
@@ -250,7 +250,7 @@ class SpeedTestServer(private val openAsset: (String) -> InputStream) {
         return Request(parts[0].uppercase(), path, parts[2].uppercase(), headers)
     }
 
-    /** Lee una línea terminada en LF (quitando CR). Devuelve null en fin de flujo sin datos. */
+    /** Reads a line ending in LF (dropping CR). Returns null at end of stream with no data. */
     private fun readLine(input: InputStream): String? {
         val sb = StringBuilder()
         while (true) {
@@ -305,20 +305,20 @@ class SpeedTestServer(private val openAsset: (String) -> InputStream) {
 
     companion object {
         const val DEFAULT_PORT = 8080
-        private const val DOWNLOAD_SIZE = 30L * 1024 * 1024 // igual que el archivo "downloading" del repo
+        private const val DOWNLOAD_SIZE = 30L * 1024 * 1024 // same as the repo's "downloading" file
         private const val IO_BUFFER = 64 * 1024
         private const val SOCKET_BUFFER = 1024 * 1024
         private const val MAX_HEADER_BYTES = 16 * 1024
 
-        /** Conexiones simultáneas máximas (cada prueba usa 6; alcanza para varios equipos a la vez). */
+        /** Maximum simultaneous connections (each test uses 6; enough for several devices at once). */
         private const val MAX_CONNECTIONS = 48
 
-        /** 1 MiB aleatorio (incompresible) que se repite para formar la descarga. */
+        /** 1 MiB of random (incompressible) data repeated to build the download. */
         private val RANDOM_CHUNK: ByteArray by lazy { Random(0x05EED).nextBytes(1024 * 1024) }
     }
 }
 
-/** Tipo MIME según la extensión (lo usan el servidor y la web local de la pestaña Internet). */
+/** MIME type by extension (used by the server and by the Internet tab's local web page). */
 internal fun mimeType(path: String): String = when (path.substringAfterLast('.', "").lowercase()) {
     "", "html", "htm" -> "text/html; charset=utf-8"
     "css" -> "text/css; charset=utf-8"

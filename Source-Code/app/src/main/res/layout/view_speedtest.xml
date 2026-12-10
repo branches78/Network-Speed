@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Prueba de velocidad: la misma vista para internet y para la red local (SpeedTestView.kt). -->
-<!-- No puede ser <merge>: se incluye dos veces y en Dispositivos se muestra u oculta entera (devicesTest). -->
+<!-- Speed test: the same view for the internet and the local network (SpeedTestView.kt). -->
+<!-- Can't be <merge>: it is included twice and in Devices it is shown or hidden as a whole (devicesTest). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -52,12 +52,12 @@
             android:text="@string/retry" />
     </LinearLayout>
 
-    <!-- Solo en la prueba local: volver a la lista de servidores (el nombre del servidor lo
-         muestra la página, debajo de las calidades). Va encima de la página, en el borde de abajo,
-         sin quitarle alto: así el medidor sale del mismo tamaño que en la prueba de internet.
-         En vertical, centrado; en horizontal (TV o teléfono girado), en la esquina inferior derecha
-         (SpeedTestView.placeChangeButton). Va al final para
-         quedar también encima de la pantalla de error. -->
+    <!-- Local test only: back to the server list (the page shows the server name,
+         below the qualities). It sits over the page, at the bottom edge,
+         without taking height from it, so the gauge is the same size as in the internet test.
+         Portrait: centered; landscape (TV or rotated phone): bottom-right corner
+         (SpeedTestView.placeChangeButton). It goes last so it also
+         stays above the error screen. -->
     <Button
         android:id="@+id/stChange"
         style="@style/SmallButton"

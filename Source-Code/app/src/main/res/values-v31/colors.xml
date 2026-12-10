@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Android 12 o superior: colores del sistema (Material You), sacados del fondo de pantalla.
-  Versión oscura; la clara está en values-notnight-v31. Mismos nombres que values/colors.xml.
+  Android 12 or later: system colors (Material You), taken from the wallpaper.
+  Dark variant; the light one is in values-notnight-v31. Same names as values/colors.xml.
 -->
 <resources>
     <color name="bg">@android:color/system_neutral1_900</color>

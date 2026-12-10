@@ -17,20 +17,20 @@ import android.widget.ProgressBar
 import android.widget.TextView
 
 /**
- * La prueba de velocidad, igual para internet y para la red local (layout/view_speedtest.xml):
- * la página de OpenSpeedTest incluida en la app, con la interfaz de la app encima ("Iniciar prueba" /
- * "Detener prueba" / "Repetir prueba", con el servidor debajo de las calidades) y pantalla de error.
- * En la prueba local hay además un botón "Cambiar servidor" encima de la página, en el borde de abajo.
+ * The speed test, the same for the internet and the local network (layout/view_speedtest.xml):
+ * the OpenSpeedTest page bundled in the app, with the app's UI on top ("Start test" /
+ * "Stop test" / "Run test again", with the server below the qualities) and an error screen.
+ * The local test also has a "Change server" button over the page, at the bottom edge.
  *
- * Siempre se muestra la página del APK, aunque el servidor local tenga otra versión: para un
- * servidor de la red se carga su dirección, pero la página y sus archivos se responden desde el APK;
- * solo las mediciones (/downloading y /upload) van al servidor. Así no hay problemas de CORS.
+ * The APK's page is always shown, even if the local server has another version: for a
+ * network server its address is loaded, but the page and its files are served from the APK;
+ * only the measurements (/downloading and /upload) go to the server. This avoids CORS problems.
  *
- * En la prueba local se comprueba cada [WATCH_MS] si el servidor sigue respondiendo; si deja de
- * hacerlo, se avisa con [onServerLost] para cerrar la prueba ([watchServer]).
+ * In the local test, every [WATCH_MS] it checks whether the server still responds; if it stops
+ * responding, [onServerLost] is called to close the test ([watchServer]).
  *
- * @param onChangeServer si no es null, se muestra el botón "Cambiar servidor".
- * @param onServerLost el servidor local dejó de responder (la pestaña vuelve a la lista).
+ * @param onChangeServer if not null, the "Change server" button is shown.
+ * @param onServerLost the local server stopped responding (the tab goes back to the list).
  */
 class SpeedTestView(
     private val activity: MainActivity,
@@ -50,7 +50,7 @@ class SpeedTestView(
     private val retry: Button = root.findViewById(R.id.stRetry)
     private val change: Button = root.findViewById(R.id.stChange)
 
-    /** "Servidor: …": lo pide la página (OSTApp.serverLabel) y lo muestra debajo de las calidades. */
+    /** "Server: …": the page asks for it (OSTApp.serverLabel) and shows it below the qualities. */
     @Volatile
     private var serverText = ""
 
@@ -58,13 +58,13 @@ class SpeedTestView(
         private set
     private var finished = false
 
-    /** true mientras hay una prueba en curso (entre "Iniciar prueba" y el final). */
+    /** true while a test is running (between "Start test" and the end). */
     var isRunning = false
         private set
 
-    /** Comprobaciones seguidas en que el servidor local no respondió. */
+    /** Consecutive checks in which the local server didn't respond. */
     private var misses = 0
-    /** Hay una comprobación en curso: no se lanza otra hasta que responda (con la red lenta tarda ~3 s). */
+    /** A check is in progress: no other one starts until it answers (on a slow network it takes ~3 s). */
     private var probing = false
     private var watchRound = 0
     private val watchTick = Runnable { watchServer() }
@@ -75,7 +75,7 @@ class SpeedTestView(
         if (onChangeServer != null) {
             change.visibility = View.VISIBLE
             change.setOnClickListener { onChangeServer() }
-            // La app no se vuelve a crear al girar el teléfono: se recoloca cada vez que cambia el tamaño.
+            // The app isn't recreated when the phone rotates: the button is repositioned whenever the size changes.
             root.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or_, ob ->
                 if (r - l != or_ - ol || b - t != ob - ot) placeChangeButton(r - l, b - t)
             }
@@ -100,7 +100,7 @@ class SpeedTestView(
             cacheMode = WebSettings.LOAD_NO_CACHE
             setSupportZoom(false)
             builtInZoomControls = false
-            // La página no necesita leer archivos del dispositivo ni contenido de otras apps.
+            // The page doesn't need to read device files or other apps' content.
             allowFileAccess = false
             allowContentAccess = false
         }
@@ -120,10 +120,10 @@ class SpeedTestView(
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (isTestPage(request.url)) return false
-                // Solo enlaces web normales se abren fuera; nada de intent://, market://, etc.
+                // Only normal web links open outside; no intent://, market://, etc.
                 val scheme = request.url.scheme?.lowercase()
                 if (scheme != "http" && scheme != "https") return true
-                try { // enlaces externos: fuera de la app
+                try { // external links: outside the app
                     activity.startActivity(Intent(Intent.ACTION_VIEW, request.url))
                 } catch (_: ActivityNotFoundException) {
                 }
@@ -138,16 +138,16 @@ class SpeedTestView(
         null -> false
     }
 
-    /** Mismo esquema, equipo y puerto (otro puerto del mismo equipo es otra página: se abre fuera). */
+    /** Same scheme, host and port (another port on the same host is another page: it opens outside). */
     private fun sameOrigin(a: Uri, b: Uri): Boolean {
         fun port(u: Uri) = if (u.port != -1) u.port else if (u.scheme.equals("https", true)) 443 else 80
         return a.scheme.equals(b.scheme, true) && a.host.equals(b.host, true) && port(a) == port(b)
     }
 
     /**
-     * "Cambiar servidor" va encima de la página, sin quitarle alto. Vertical (teléfono): centrado abajo,
-     * donde la página deja espacio libre. Horizontal (TV o teléfono girado): la página ocupa todo el
-     * alto y el botón taparía sus textos, así que va a la esquina inferior derecha.
+     * "Change server" sits over the page, without taking height from it. Portrait (phone): centered at the bottom,
+     * where the page leaves free space. Landscape (TV or rotated phone): the page takes the full
+     * height and the button would cover its text, so it goes to the bottom-right corner.
      */
     private fun placeChangeButton(width: Int, height: Int) {
         val wide = width > height
@@ -157,11 +157,11 @@ class SpeedTestView(
         if (lp.gravity == gravity && lp.marginEnd == end) return
         lp.gravity = gravity
         lp.marginEnd = end
-        // Se está dentro de una pasada de layout: el cambio se aplica en la siguiente.
+        // We're inside a layout pass: the change is applied on the next one.
         change.post { change.layoutParams = lp }
     }
 
-    /** Muestra la prueba contra [t] (sin iniciarla: se espera a "Iniciar prueba"). */
+    /** Shows the test against [t] (without starting it: it waits for "Start test"). */
     fun show(t: Target) {
         target = t
         serverText = activity.getString(
@@ -182,10 +182,10 @@ class SpeedTestView(
     }
 
     /**
-     * Prueba local: comprueba en segundo plano si el servidor responde. Tras [WATCH_MISSES] fallos
-     * seguidos (para no cerrar por un corte de un instante) avisa con [onServerLost]. No se comprueba
-     * durante una prueba (el propio motor avisa si falla) ni con la vista oculta, y se detiene del todo
-     * con la app en segundo plano o en otra pestaña ([pauseWatch]).
+     * Local test: checks in the background whether the server responds. After [WATCH_MISSES] failures
+     * in a row (so a momentary drop doesn't close it) it calls [onServerLost]. It doesn't check
+     * during a test (the engine itself reports failures) or while the view is hidden, and it stops completely
+     * with the app in the background or on another tab ([pauseWatch]).
      */
     private fun watchServer() {
         val t = target as? Target.Local ?: return
@@ -198,20 +198,20 @@ class SpeedTestView(
                     probing = false
                     if (round != watchRound) return@post
                     misses = if (ok) 0 else misses + 1
-                    if (misses >= WATCH_MISSES) onServerLost() // stop() desde la pestaña corta la vigilancia
+                    if (misses >= WATCH_MISSES) onServerLost() // stop() from the tab ends the watch
                 }
             }
         }
         root.postDelayed(watchTick, WATCH_MS)
     }
 
-    /** App en segundo plano u otra pestaña: deja de comprobar el servidor (sin red ni hilos de fondo). */
+    /** App in the background or another tab: stops checking the server (no network or background threads). */
     fun pauseWatch() {
-        watchRound++ // descarta la comprobación que esté en curso
+        watchRound++ // discards the check in progress
         root.removeCallbacks(watchTick)
     }
 
-    /** Al volver a verse la prueba local: retoma las comprobaciones desde cero. */
+    /** When the local test is visible again: restarts the checks from zero. */
     fun resumeWatch() {
         if (target !is Target.Local) return
         pauseWatch()
@@ -247,42 +247,42 @@ class SpeedTestView(
 
     fun webHasFocus() = web.hasFocus()
 
-    /** El botón "Cambiar servidor", si se ve (solo en la prueba local). */
+    /** The "Change server" button, if visible (local test only). */
     fun changeButton(): View? = change.takeIf { it.isShown }
 
     fun changeHasFocus() = change.hasFocus()
 
-    /** La página (el botón redondo del medidor), para devolverle el foco del control remoto. */
+    /** The page (the gauge's round button), to give remote-control focus back to it. */
     fun page(): View = web
 
-    /** Igual que pulsar el botón de la página: iniciar, detener (si está en curso) o repetir. */
+    /** Same as pressing the page's button: start, stop (if running) or repeat. */
     fun startTest() {
         when {
             finished -> runAgain()
             isRunning -> stopTest()
             else -> {
-                // Se marca en curso ya, sin esperar el aviso de la página: así Atrás justo después
-                // también la detiene.
+                // Marked as running right away, without waiting for the page's callback: that way Back right after
+                // also stops it.
                 isRunning = true
                 web.evaluateJavascript(PageTweaks.PRESS_ENTER, null)
             }
         }
     }
 
-    /** Detiene la prueba en curso: la página vuelve a su estado inicial ("Iniciar prueba"). */
+    /** Stops the running test: the page goes back to its initial state ("Start test"). */
     fun stopTest() = load(autoRun = false)
 
-    /** Al salir de la app o cambiar de pestaña: una prueba en curso no sigue gastando datos a escondidas. */
+    /** When leaving the app or switching tabs: a running test doesn't keep using data in the background. */
     fun stopIfRunning() {
         if (isRunning) stopTest()
     }
 
-    /** Recarga la página e inicia la prueba de nuevo. */
+    /** Reloads the page and starts the test again. */
     fun runAgain() {
         load(autoRun = true)
     }
 
-    /** Detiene cualquier prueba en curso (al volver a la lista de servidores). */
+    /** Stops any running test (when going back to the server list). */
     fun stop() {
         isRunning = false
         target = null

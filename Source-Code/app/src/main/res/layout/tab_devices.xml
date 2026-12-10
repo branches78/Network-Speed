@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lista de servidores y, al elegir uno, la prueba (la misma vista que la pestaña Internet). -->
+<!-- Server list and, once one is chosen, the test (the same view as the Internet tab). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">

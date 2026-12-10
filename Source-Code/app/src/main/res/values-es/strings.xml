@@ -5,7 +5,7 @@
     <string name="tab_devices">Dispositivos</string>
     <string name="tab_about">Acerca de</string>
 
-    <!-- Acerca de -->
+    <!-- About -->
     <string name="about_version">Versión %1$s</string>
     <string name="about_engine_title">Motor de la prueba</string>
     <string name="about_engine_body">Se distribuye con la licencia MIT. “OpenSpeedTest” es una marca de sus autores.</string>
@@ -27,7 +27,7 @@
     <string name="change_server">Cambiar servidor</string>
     <string name="error_no_internet">Este dispositivo no tiene conexión a internet.</string>
 
-    <!-- Entre dispositivos -->
+    <!-- Between devices -->
     <string name="section_devices">Entre dispositivos</string>
     <string name="devices_desc">Mide la velocidad entre este dispositivo y otro de tu red local (WiFi o Ethernet).</string>
     <string name="discovery_searching">Buscando servidores Network Speed en tu red…</string>
@@ -40,7 +40,7 @@
     <string name="own_device_error">Esa es la dirección de este mismo dispositivo. Para medir tu red, elige otro equipo.</string>
     <string name="invalid_address">Escribe una dirección válida, por ejemplo 192.168.1.10:3000</string>
 
-    <!-- Modo servidor -->
+    <!-- Server mode -->
     <string name="section_server">Modo servidor</string>
     <string name="server_mode_desc">Convierte este dispositivo en servidor de pruebas para que otros equipos de tu red (PC, teléfono, TV) midan contra él.</string>
     <string name="start_server">Iniciar servidor</string>

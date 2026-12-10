@@ -6,28 +6,28 @@ import android.view.ViewGroup
 import android.widget.TextView
 
 /**
- * Fuente de toda la app: la del sistema del teléfono o TV.
+ * Font for the whole app: the system font of the phone or TV.
  *
- * Si el dispositivo trae Google Sans se usa, en este orden: Google Sans Flex, Google Sans Text o
- * Google Sans. Si no trae ninguna, queda la fuente por defecto de Android: Roboto en la mayoría, o
- * la que el usuario eligió en Samsung y otras marcas.
+ * If the device ships Google Sans it is used, in this order: Google Sans Flex, Google Sans Text or
+ * Google Sans. If it has none, Android's default font stays: Roboto on most devices, or
+ * the one the user picked on Samsung and other brands.
  */
 object AppFont {
     private val GOOGLE_SANS = listOf("google-sans-flex", "google-sans-text", "google-sans")
 
-    /** Familia base. Si una familia no existe, Android devuelve Typeface.DEFAULT tal cual. */
+    /** Base family. If a family doesn't exist, Android returns Typeface.DEFAULT as is. */
     val base: Typeface by lazy {
         GOOGLE_SANS.firstNotNullOfOrNull { name ->
             Typeface.create(name, Typeface.NORMAL).takeIf { it != Typeface.DEFAULT }
         } ?: Typeface.DEFAULT
     }
 
-    /** La fuente base con un peso concreto (400 normal, 500 Medium, 600 SemiBold…). */
+    /** The base font with a given weight (400 normal, 500 Medium, 600 SemiBold…). */
     fun weight(weight: Int): Typeface = Typeface.create(base, weight, false)
 
     /**
-     * Aplica la fuente a [view] y a todo lo que contiene, manteniendo el peso que ya tenía cada texto
-     * (p. ej. sans-serif-medium sigue en 500).
+     * Applies the font to [view] and everything inside it, keeping the weight each text already had
+     * (e.g. sans-serif-medium stays at 500).
      */
     fun apply(view: View) {
         when (view) {

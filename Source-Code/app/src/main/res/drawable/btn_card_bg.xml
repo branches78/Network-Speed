@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Botón dentro de una tarjeta: con relleno y borde de acento para que no se confunda con el texto. -->
+<!-- Button inside a card: filled with an accent border so it isn't mistaken for text. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape>

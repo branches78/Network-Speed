@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Pantallas anchas (TV / tablet): márgenes amplios y texto legible a distancia. -->
+    <!-- Wide screens (TV / tablet): generous margins and text readable from a distance. -->
     <dimen name="page_padding_h">48dp</dimen>
     <dimen name="page_padding_v">12dp</dimen>
     <dimen name="title_size">30sp</dimen>
@@ -10,7 +10,7 @@
     <dimen name="brand_icon">32dp</dimen>
     <dimen name="brand_text">18sp</dimen>
     <dimen name="card_title">20sp</dimen>
-    <!-- Logo del encabezado de Acerca de: del mismo tamaño que el texto del título (title_size). -->
+    <!-- About header logo: the same size as the title text (title_size). -->
     <dimen name="about_icon">30dp</dimen>
     <dimen name="st_change_margin">24dp</dimen>
 </resources>

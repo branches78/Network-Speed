@@ -4,11 +4,11 @@ import android.content.Context
 import android.content.res.Configuration
 
 /**
- * Tema de la app en el teléfono: automático (el del sistema), claro u oscuro. Se cambia con el botón
- * de la esquina superior izquierda y se guarda. La TV siempre usa el tema oscuro.
+ * App theme on the phone: automatic (the system's), light or dark. It is changed with the button
+ * in the top-left corner and saved. The TV always uses the dark theme.
  *
- * Los colores de cada tema están en values/ (oscuro) y values-notnight/ (claro); la app elige uno
- * forzando el modo noche de su configuración ([override]).
+ * Each theme's colors are in values/ (dark) and values-notnight/ (light); the app picks one
+ * by forcing the night mode of its configuration ([override]).
  */
 object AppTheme {
     const val AUTO = 0
@@ -21,7 +21,7 @@ object AppTheme {
     fun get(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY, AUTO).coerceIn(AUTO, DARK)
 
-    /** Pasa al siguiente: automático -> claro -> oscuro -> automático. Devuelve el nuevo. */
+    /** Moves to the next one: automatic -> light -> dark -> automatic. Returns the new one. */
     fun cycle(context: Context): Int {
         val next = (get(context) + 1) % 3
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY, next).apply()
@@ -41,8 +41,8 @@ object AppTheme {
     }
 
     /**
-     * Configuración que fuerza el modo noche elegido, o null para seguir al sistema (automático).
-     * En la TV siempre fuerza el oscuro.
+     * Configuration that forces the chosen night mode, or null to follow the system (automatic).
+     * On TV it always forces dark.
      */
     fun override(base: Context, isTv: Boolean): Configuration? {
         val night = when {

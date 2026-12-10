@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 o anterior: sin copia de seguridad (la lista de servidores es de esta red local). -->
+<!-- Android 11 or earlier: no backup (the server list belongs to this local network). -->
 <full-backup-content>
     <exclude domain="root" path="." />
     <exclude domain="file" path="." />

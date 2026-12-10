@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Marco de foco para un bloque de texto dentro de una tarjeta (la licencia en la TV). -->
+<!-- Focus frame for a text block inside a card (the license on TV). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape>

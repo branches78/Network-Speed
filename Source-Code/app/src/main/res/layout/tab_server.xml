@@ -38,7 +38,7 @@
             android:textColor="@color/text_dim"
             android:textSize="20sp" />
 
-        <!-- El botón va justo bajo el estado para que siempre se vea completo sin desplazar (TV). -->
+        <!-- The button goes right below the status so it is always fully visible without scrolling (TV). -->
         <Button
             android:id="@+id/serverToggle"
             style="@style/BigButton.Primary"
@@ -63,7 +63,7 @@
                 android:gravity="center"
                 android:text="@string/server_open_this" />
 
-            <!-- Una línea por cada IP del dispositivo (WiFi, Ethernet…). -->
+            <!-- One line per device IP (Wi-Fi, Ethernet…). -->
             <LinearLayout
                 android:id="@+id/urlList"
                 android:layout_width="match_parent"
@@ -91,7 +91,7 @@
                 android:gravity="center" />
         </LinearLayout>
 
-        <!-- Solo en teléfono: en TV ocupa espacio y la notificación muchas veces no se ve. -->
+        <!-- Phone only: on TV it takes up space and the notification is often not visible. -->
         <TextView
             android:id="@+id/serverBackgroundNote"
             style="@style/Body"

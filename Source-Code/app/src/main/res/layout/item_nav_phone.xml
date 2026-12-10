@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pestaña de la barra inferior del teléfono: icono de 24 dp dentro de una píldora de 64 × 32 dp y el
-  nombre debajo. NavBar.kt pinta la píldora, los colores y el efecto ondulado (solo dentro de la píldora).
+  Tab of the phone's bottom bar: 24 dp icon inside a 64 × 32 dp pill with the
+  label below. NavBar.kt paints the pill, the colors and the ripple (only inside the pill).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ícono adaptativo (Android 8+): el conector sobre el azul del ícono. -->
+<!-- Adaptive icon (Android 8+): the connector over the icon's blue. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_bg" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />

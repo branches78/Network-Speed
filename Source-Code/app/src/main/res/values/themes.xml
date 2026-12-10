@@ -2,7 +2,7 @@
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
-        <!-- La app dibuja de borde a borde y aplica los márgenes del sistema (cámara, barras) en código. -->
+        <!-- The app draws edge to edge and applies the system insets (camera, bars) in code. -->
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@color/nav_bg</item>
         <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
@@ -34,7 +34,7 @@
         <item name="android:textColor">@color/text_dim</item>
     </style>
 
-    <!-- Botón grande con un foco muy visible, pensado para el control remoto. -->
+    <!-- Large button with a very visible focus, designed for the remote control. -->
     <style name="BigButton">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -59,7 +59,7 @@
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
-    <!-- Botón secundario compacto (p. ej. "Cambiar servidor"). -->
+    <!-- Compact secondary button (e.g. "Change server"). -->
     <style name="SmallButton" parent="BigButton">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:minHeight">44dp</item>
@@ -72,14 +72,14 @@
         <item name="android:singleLine">true</item>
     </style>
 
-    <!-- Botón dentro de una tarjeta ("Ver licencia"), centrado. -->
+    <!-- Button inside a card ("Show license"), centered. -->
     <style name="CardButton" parent="SmallButton">
         <item name="android:layout_gravity">center_horizontal</item>
         <item name="android:background">@drawable/btn_card_bg</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
-    <!-- Tarjeta de la pestaña Acerca de. -->
+    <!-- About tab card. -->
     <style name="CardTitle">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>

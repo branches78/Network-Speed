@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pestaña Acerca de: versión, licencia de OpenSpeedTest, servidores de internet, código fuente y privacidad. -->
+<!-- About tab: version, OpenSpeedTest license, internet servers, source code and privacy. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -16,7 +16,7 @@
         android:paddingEnd="@dimen/page_padding_h"
         android:paddingBottom="@dimen/page_padding_v">
 
-        <!-- Encabezado centrado: logo (del alto del texto) y nombre, y la versión debajo. -->
+        <!-- Centered header: logo (as tall as the text) and name, with the version below. -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -54,7 +54,7 @@
                 style="@style/CardTitle"
                 android:text="@string/about_engine_title" />
 
-            <!-- Los créditos que la página de OpenSpeedTest muestra abajo (ahí se ocultan). -->
+            <!-- The credits the OpenSpeedTest page shows at the bottom (hidden there). -->
             <TextView
                 android:id="@+id/aboutCredits"
                 style="@style/CardBody" />

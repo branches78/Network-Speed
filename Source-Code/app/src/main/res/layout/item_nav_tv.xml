@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pestaña de la barra superior de la TV: icono de 20 dp y el nombre a la derecha (16 sp, Medium).
-  Alto: 7 + 23 + 7 = 37 dp, el mismo de la píldora que NavBar.kt desliza por detrás.
+  Tab of the TV's top bar: 20 dp icon with the label to its right (16 sp, Medium).
+  Height: 7 + 23 + 7 = 37 dp, the same as the pill that NavBar.kt slides behind it.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"

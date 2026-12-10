@@ -1,4 +1,4 @@
-> **Nota:** este es el README original de [SpeedTest by OpenSpeedTest™](https://github.com/openspeedtest/Speed-Test), que documenta esta carpeta `web/` (la página de la prueba y cómo alojarla en NGINX o Docker). Network Speed usa esta misma página dentro de la app; su documentación está en el [README principal](../../README.md).
+> **Note:** this is the original README of [SpeedTest by OpenSpeedTest™](https://github.com/openspeedtest/Speed-Test), which documents this `web/` folder (the test page and how to host it on NGINX or Docker). Network Speed uses this same page inside the app; its documentation is in the [main README](../../README.md).
 
 #  **[SpeedTest by OpenSpeedTest™](https://openspeedtest.com?Run&ref=Github)** - Free & Open-Source HTML5 Network Performance Estimation Tool.
 

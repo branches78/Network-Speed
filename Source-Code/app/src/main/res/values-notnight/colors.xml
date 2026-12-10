@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Tema claro (solo teléfono, elegido con el botón de tema o por el sistema en modo automático).
-  Paleta de respaldo para Android 10 y 11; desde Android 12 la reemplaza values-notnight-v31.
-  Mismos nombres que values/colors.xml.
+  Light theme (phone only, chosen with the theme button or by the system in automatic mode).
+  Fallback palette for Android 10 and 11; from Android 12 on, values-notnight-v31 replaces it.
+  Same names as values/colors.xml.
 -->
 <resources>
     <color name="bg">#FFF4F7FB</color>
@@ -20,6 +20,6 @@
     <color name="hint">#FF7A889C</color>
     <color name="ok">#FF2E9E62</color>
     <color name="error">#FFD93838</color>
-    <!-- Onda al tocar una pestaña (también desde Android 12): oscura sobre el tema claro. -->
+    <!-- Ripple when tapping a tab (also on Android 12+): dark on the light theme. -->
     <color name="nav_ripple">#1F000000</color>
 </resources>

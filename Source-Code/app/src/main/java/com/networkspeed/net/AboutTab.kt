@@ -7,15 +7,15 @@ import android.widget.Button
 import android.widget.ScrollView
 import android.widget.TextView
 
-// --- 4. Acerca de -----------------------------------------------------------------------------------
+// --- 4. About ----------------------------------------------------------------------------------------
 
 /**
- * Versión de la app, créditos y licencia MIT de OpenSpeedTest (el mismo License.md del repositorio, que se copia
- * al APK en assets/web/), aviso sobre los servidores de Cloudflare y privacidad.
+ * App version, credits and OpenSpeedTest's MIT license (the repository's own License.md, copied
+ * into the APK under assets/web/), a note about the Cloudflare servers, and privacy.
  *
- * TV: con el control remoto el foco recorre "Ver licencia", el texto de la licencia (si está abierta) y las
- * tarjetas de abajo, y la página se desplaza con él. Si el bloque con foco no cabe entero, Arriba/Abajo
- * primero lo desplazan hasta su borde ([onKey]).
+ * TV: with the remote, focus moves through "Show license", the license text (when open) and the
+ * cards below, and the page scrolls with it. If the focused block doesn't fit, Up/Down
+ * first scroll it to its edge ([onKey]).
  */
 class AboutTab(activity: MainActivity, root: View) : Tab(activity, root) {
 
@@ -27,7 +27,7 @@ class AboutTab(activity: MainActivity, root: View) : Tab(activity, root) {
         val version = activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
         root.findViewById<TextView>(R.id.aboutVersion).text = activity.getString(R.string.about_version, version)
         // "SpeedTest by OpenSpeedTest™ is a Free and Open-Source HTML5 Network Speed Test Software.",
-        // en el idioma de la app.
+        // in the app's language.
         root.findViewById<TextView>(R.id.aboutCredits).text = listOf(
             R.string.credits_name, R.string.credits_is, R.string.credits_oss, R.string.credits_end,
         ).joinToString("") { activity.getString(it) }
@@ -40,11 +40,11 @@ class AboutTab(activity: MainActivity, root: View) : Tab(activity, root) {
         }
 
         if (Util.isTv(activity)) {
-            // Antes solo "Ver licencia" podía tener el foco: al bajar, la página se desplazaba con el
-            // foco quieto en el botón, y al subir saltaba a la barra.
+            // Before, only "Show license" could take focus: going down, the page scrolled with the
+            // focus stuck on the button, and going up it jumped to the bar.
             listOf(license, root.findViewById(R.id.aboutInternetCard), root.findViewById<View>(R.id.aboutPrivacyCard))
                 .forEach { it.isFocusable = true }
-            // El botón está en la primera tarjeta: al volver a él se ve la tarjeta entera desde arriba.
+            // The button is in the first card: coming back to it shows the whole card from the top.
             licenseToggle.setOnFocusChangeListener { _, hasFocus ->
                 if (hasFocus) scroll.post { scroll.smoothScrollTo(0, 0) }
             }
@@ -59,14 +59,14 @@ class AboutTab(activity: MainActivity, root: View) : Tab(activity, root) {
         }
         val focused = activity.currentFocus ?: return false
         if (focused === licenseToggle || !isInside(focused)) return false
-        // Parte del bloque con foco que queda fuera de la pantalla en esa dirección.
+        // Part of the focused block that is off screen in that direction.
         val r = Rect()
         focused.getDrawingRect(r)
         scroll.offsetDescendantRectToMyCoords(focused, r)
         val top = scroll.scrollY + scroll.paddingTop
         val bottom = scroll.scrollY + scroll.height - scroll.paddingBottom
         val hidden = if (dir > 0) r.bottom - bottom else top - r.top
-        if (hidden <= 0) return false // cabe: el foco pasa al bloque siguiente
+        if (hidden <= 0) return false // fits: focus moves to the next block
         if (event.action == KeyEvent.ACTION_DOWN) scroll.smoothScrollBy(0, dir * minOf(hidden, scroll.height / 3))
         return true
     }

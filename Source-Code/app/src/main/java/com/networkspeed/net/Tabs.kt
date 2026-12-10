@@ -14,22 +14,22 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 
-/** Una pestaña de la pantalla principal. onShow/onHide se llaman al mostrarse/ocultarse o al pausar la app. */
+/** A tab of the main screen. onShow/onHide are called when it is shown/hidden or the app is paused. */
 abstract class Tab(protected val activity: MainActivity, val root: View) {
     open fun onShow() {}
     open fun onHide() {}
     open fun onDestroy() {}
 
-    /** Vista que recibe el foco del control remoto al entrar en la pestaña. */
+    /** View that takes remote-control focus when entering the tab. */
     abstract fun defaultFocus(): View
 
-    /** Prueba de velocidad visible en la pestaña (para las teclas del control remoto), o null. */
+    /** Speed test visible in the tab (for the remote-control keys), or null. */
     open val speedTest: SpeedTestView? get() = null
 
-    /** Atrás dentro de la pestaña. true si lo consumió. */
+    /** Back inside the tab. true if it consumed it. */
     open fun onBack(): Boolean = false
 
-    /** Teclas del control remoto propias de la pestaña (solo TV). true si la consumió. */
+    /** The tab's own remote-control keys (TV only). true if it consumed the key. */
     open fun onKey(event: KeyEvent): Boolean = false
 }
 
@@ -52,7 +52,7 @@ class InternetTab(activity: MainActivity, root: View) : Tab(activity, root) {
     override fun onDestroy() = test.destroy()
 }
 
-// --- 2. Modo servidor -------------------------------------------------------------------------------
+// --- 2. Server mode --------------------------------------------------------------------------------
 
 class ServerTab(activity: MainActivity, root: View) : Tab(activity, root) {
 
@@ -66,11 +66,11 @@ class ServerTab(activity: MainActivity, root: View) : Tab(activity, root) {
 
     init {
         val note = root.findViewById<TextView>(R.id.serverBackgroundNote)
-        // Los minutos salen de la misma configuración que usa el apagado automático.
+        // The minutes come from the same setting the automatic shutdown uses.
         note.text = activity.resources.getQuantityString(
             R.plurals.server_background_note, ServerService.IDLE_MINUTES, ServerService.IDLE_MINUTES,
         )
-        // En TV no cabe sin desplazar, y la notificación que menciona muchas veces no se ve.
+        // On TV it doesn't fit without scrolling, and the notification it mentions is often not visible.
         if (Util.isTv(activity)) note.visibility = View.GONE
 
         toggle.setOnClickListener {
@@ -88,7 +88,7 @@ class ServerTab(activity: MainActivity, root: View) : Tab(activity, root) {
 
     private val ticker = object : Runnable {
         override fun run() {
-            // Leer las IP del dispositivo cuesta algo más: cada 5 s basta. Las estadísticas, cada segundo.
+            // Reading the device IPs costs a bit more: every 5 s is enough. The stats, every second.
             if (ticks++ % 5 == 0) ServerService.current?.refreshUrls()
             render()
             root.postDelayed(this, 1000)
@@ -128,7 +128,7 @@ class ServerTab(activity: MainActivity, root: View) : Tab(activity, root) {
                 status.setTextColor(activity.getColor(R.color.ok))
                 details.visibility = View.VISIBLE
                 showUrls(state.urls)
-                // Si no se pudo anunciar en la red, el otro equipo debe escribir la dirección a mano.
+                // If it couldn't announce itself on the network, the other device has to type the address by hand.
                 if (svc.advertiseFailed) {
                     appHint.setText(R.string.server_advertise_failed)
                     appHint.setTextColor(activity.getColor(R.color.error))
@@ -181,7 +181,7 @@ class ServerTab(activity: MainActivity, root: View) : Tab(activity, root) {
     override fun defaultFocus(): View = toggle
 }
 
-// --- 3. Entre dispositivos --------------------------------------------------------------------------
+// --- 3. Between devices ----------------------------------------------------------------------------
 
 class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
 
@@ -201,7 +201,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
     private val reachableRecents = LinkedHashSet<String>()
     private var probeRound = 0
     private var shownUrls: List<String> = emptyList()
-    private var searchTimedOut = false // pasaron los primeros segundos de búsqueda
+    private var searchTimedOut = false // the first seconds of searching have passed
     private var discoveryUnavailable = false
 
     init {
@@ -210,18 +210,18 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
             val enter = event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
             if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_DONE || enter) {
                 stopEditing()
-                // Igual que el botón Medir: sin dirección escrita no hace nada.
+                // Same as the Test button: with no address typed it does nothing.
                 if (manualGo.isEnabled) startManual()
                 true
             } else false
         }
         if (isTv) {
-            // En TV el cuadro se selecciona como un botón; OK abre el teclado para escribir.
+            // On TV the box is selected like a button; OK opens the keyboard to type.
             serverInput.showSoftInputOnFocus = false
             serverInput.isCursorVisible = false
             serverInput.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) stopEditing() }
         }
-        // Medir queda desactivado (y sin foco del control remoto) mientras no haya una dirección.
+        // Test stays disabled (and without remote-control focus) while there is no address.
         serverInput.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
@@ -253,7 +253,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
         reachableRecents.clear()
         searchTimedOut = false
         discoveryUnavailable = false
-        names.retainOnly(recents.list().toSet()) // los nombres solo hacen falta para los recientes
+        names.retainOnly(recents.list().toSet()) // names are only needed for the recent ones
         render()
         browser = ServiceBrowser(
             activity,
@@ -264,7 +264,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
             },
         ).also { it.start() }
         probeRecents()
-        // Si tras unos segundos no hay nada, lo decimos en vez de dejar "Buscando…" para siempre.
+        // If nothing shows up after a few seconds, say so instead of leaving "Searching…" forever.
         discoveryStatus.removeCallbacks(noServersYet)
         discoveryStatus.postDelayed(noServersYet, 6000)
     }
@@ -272,7 +272,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
     override fun onHide() {
         test.stopIfRunning()
         test.pauseWatch()
-        probeRound++ // descarta comprobaciones de recientes en curso
+        probeRound++ // discards recent-server checks in progress
         discoveryStatus.removeCallbacks(noServersYet)
         browser?.stop()
         browser = null
@@ -283,7 +283,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
         updateStatus(serverList.childCount > 0)
     }
 
-    /** Texto sobre la lista: hay servidores / buscando / no hay / búsqueda no disponible. */
+    /** Text above the list: servers found / searching / none / search unavailable. */
     private fun updateStatus(hasServers: Boolean) {
         discoveryStatus.setText(
             when {
@@ -297,7 +297,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
 
     override fun defaultFocus(): View = if (testVisible) test.defaultFocus() else listFocus()
 
-    /** Sin servidores en la lista, en TV el foco empieza en el cuadro de la dirección. */
+    /** With no servers in the list, on TV focus starts in the address box. */
     private fun listFocus(): View = when {
         serverList.childCount > 0 -> serverList.getChildAt(0)
         isTv -> serverInput
@@ -305,13 +305,13 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
     }
 
     /**
-     * TV, cuadro de la dirección: seleccionado no se escribe (sin cursor ni teclado).
-     * OK abre el teclado; Atrás lo cierra (lo hace Android); Derecha va a "Medir" y Arriba a la barra de pestañas.
+     * TV, address box: while selected it isn't edited (no cursor or keyboard).
+     * OK opens the keyboard; Back closes it (Android does it); Right goes to "Test" and Up to the tab bar.
      */
     override fun onKey(event: KeyEvent): Boolean {
         if (!serverInput.hasFocus() || testVisible) return false
-        // Con el teclado en pantalla, las flechas y OK van al teclado, no a la app: si llegan aquí,
-        // el teclado ya se cerró (con Atrás), así que se deja de editar.
+        // With the on-screen keyboard, the arrows and OK go to the keyboard, not the app: if they arrive here,
+        // the keyboard was already closed (with Back), so editing stops.
         if (editing) stopEditing()
         val down = event.action == KeyEvent.ACTION_DOWN
         return when (event.keyCode) {
@@ -320,11 +320,11 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
                 true
             }
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                // Medir solo recibe el foco si está activo (hay una dirección escrita).
+                // Test only takes focus when enabled (an address is typed).
                 if (down) activity.moveFocus(manualGo, View.FOCUS_RIGHT)
                 true
             }
-            // Izquierda no sale del cuadro (la barra de pestañas está arriba).
+            // Left doesn't leave the box (the tab bar is above).
             KeyEvent.KEYCODE_DPAD_LEFT -> true
             else -> false
         }
@@ -345,8 +345,8 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
     }
 
     /**
-     * ¿Es este mismo dispositivo? Se combinan varias señales porque cada una puede faltar un
-     * instante: sus IP de red / localhost, y la dirección exacta donde escucha su modo servidor.
+     * Is it this same device? Several signals are combined because each one can be missing for a
+     * moment: its network IPs / localhost, and the exact address its server mode listens on.
      */
     private fun isOwn(url: String, ownIps: List<String> = Util.localIpv4Addresses()): Boolean {
         if (Util.isOwnAddress(url, ownIps)) return true
@@ -354,20 +354,20 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
         return url in running.urls
     }
 
-    /** Nombre anunciado por este mismo dispositivo en modo servidor (confirmado o el que pidió). */
+    /** Name announced by this same device in server mode (confirmed, or the one it asked for). */
     private fun isOwnName(name: String): Boolean {
         val svc = ServerService.current ?: return false
         return name == svc.advertisedName || name == svc.announceName
     }
 
     /**
-     * Una sola lista de servidores disponibles: los anunciados en la red (ya con su IP conocida) y
-     * los recientes que responden. Cada servidor aparece una vez, siempre con el mismo nombre
-     * (el anunciado, o el que se recuerda de antes para esa dirección).
+     * A single list of available servers: the ones announced on the network (with their IP known) and
+     * the recent ones that respond. Each server appears once, always with the same name
+     * (the announced one, or the one remembered for that address).
      */
     private fun render() {
-        val entries = LinkedHashMap<String, String>() // url -> nombre
-        val ownIps = Util.localIpv4Addresses() // una sola lectura por actualización
+        val entries = LinkedHashMap<String, String>() // url -> name
+        val ownIps = Util.localIpv4Addresses() // read once per update
         browser?.resolvedServices().orEmpty().forEach { (name, url) ->
             names.put(url, name)
             if (!isOwnName(name) && !isOwn(url, ownIps)) entries[url] = name
@@ -381,7 +381,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
         val recentSet = recents.list().toSet()
         updateStatus(urls.isNotEmpty())
         if (urls == shownUrls && serverList.childCount == urls.size) {
-            // Misma lista: solo se actualizan nombres y pulsación larga (sin perder el foco).
+            // Same list: only names and long press are updated (without losing focus).
             urls.forEachIndexed { i, url ->
                 val button = serverList.getChildAt(i) as Button
                 button.text = entries.getValue(url)
@@ -400,7 +400,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
         if (hadFocus) listFocus().requestFocus()
     }
 
-    /** Pulsación larga para quitarlo de los recientes (solo si está guardado como reciente). */
+    /** Long press to remove it from the recent ones (only if it is saved as recent). */
     private fun setRemovable(button: Button, url: String, removable: Boolean) {
         if (removable) {
             button.setOnLongClickListener { confirmRemove(url); true }
@@ -410,7 +410,7 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
         }
     }
 
-    /** Comprueba en segundo plano qué servidores recientes responden; solo esos se muestran. */
+    /** Checks in the background which recent servers respond; only those are shown. */
     private fun probeRecents() {
         val round = ++probeRound
         val ownIps = Util.localIpv4Addresses()
@@ -464,23 +464,23 @@ class DevicesTab(activity: MainActivity, root: View) : Tab(activity, root) {
         openTest(url, names.get(url) ?: Util.displayHost(url))
     }
 
-    /** Muestra la prueba en esta misma pestaña, igual que la de internet. */
+    /** Shows the test in this same tab, like the internet one. */
     private fun openTest(url: String, name: String) {
         if (isOwn(url)) {
             Toast.makeText(activity, R.string.own_device_error, Toast.LENGTH_LONG).show()
             return
         }
         recents.add(url)
-        onHide() // deja de buscar servidores mientras se mide
-        // Primero se muestra la prueba y se le da el foco; después se oculta la lista. Si se oculta
-        // primero la vista que tiene el foco, Android lo manda a la barra y la TV saltaría de pestaña.
+        onHide() // stop looking for servers while testing
+        // First the test is shown and focused; then the list is hidden. If the view holding focus
+        // were hidden first, Android would send focus to the bar and the TV would jump to another tab.
         test.root.visibility = View.VISIBLE
         test.show(SpeedTestView.Target.Local(url, name))
         if (Util.isTv(activity)) test.defaultFocus().requestFocus()
         list.visibility = View.GONE
     }
 
-    /** Vuelve a la lista de servidores (mismo orden: primero el foco, después ocultar). */
+    /** Back to the server list (same order: focus first, then hide). */
     private fun closeTest() {
         list.visibility = View.VISIBLE
         startDiscovery()

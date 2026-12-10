@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Contenido de las cuatro pestañas; solo una está visible a la vez. -->
+<!-- Content of the four tabs; only one is visible at a time. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
     <include
         android:id="@+id/tabInternet"

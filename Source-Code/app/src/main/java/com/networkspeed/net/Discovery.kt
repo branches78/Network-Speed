@@ -12,22 +12,22 @@ import java.net.Inet6Address
 import java.net.InetAddress
 
 /**
- * Anuncio y búsqueda de servidores en la LAN con mDNS/DNS-SD (NsdManager, incluido en Android).
- * Así el TV encuentra al teléfono en modo servidor (o al revés) sin escribir ninguna IP.
+ * Announcing and finding servers on the LAN with mDNS/DNS-SD (NsdManager, built into Android).
+ * This way the TV finds the phone in server mode (or the other way around) without typing any IP.
  */
 const val SERVICE_TYPE = "_openspeedtest._tcp."
 
-/** Anuncia el servidor de este dispositivo en la red. */
+/** Announces this device's server on the network. */
 class ServiceAdvertiser(context: Context) {
     private val nsd = context.getSystemService(Context.NSD_SERVICE) as NsdManager
     private var listener: NsdManager.RegistrationListener? = null
 
-    /** Nombre con el que quedó anunciado en la red (puede diferir del pedido si ya existía). */
+    /** Name it was announced with on the network (may differ from the requested one if it already existed). */
     @Volatile
     var registeredName: String? = null
         private set
 
-    /** true si Android no pudo anunciar el servicio en la red. */
+    /** true if Android couldn't announce the service on the network. */
     @Volatile
     var failed = false
         private set
@@ -61,7 +61,7 @@ class ServiceAdvertiser(context: Context) {
     }
 }
 
-/** Busca servidores anunciados en la red y avisa (en el hilo principal) cada vez que cambia la lista. */
+/** Looks for servers announced on the network and reports (on the main thread) every time the list changes. */
 class ServiceBrowser(
     context: Context,
     private val onChanged: () -> Unit,
@@ -71,7 +71,7 @@ class ServiceBrowser(
     private val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
     private val main = Handler(Looper.getMainLooper())
     private val found = LinkedHashMap<String, NsdServiceInfo>()
-    private val resolved = HashMap<String, String>() // nombre -> http://ip:puerto
+    private val resolved = HashMap<String, String>() // name -> http://ip:port
     private val pending = ArrayDeque<NsdServiceInfo>()
     private var resolvingNow = false
     private var listener: NsdManager.DiscoveryListener? = null
@@ -79,7 +79,7 @@ class ServiceBrowser(
 
     fun start() {
         if (listener != null) return
-        // Algunos dispositivos filtran el multicast por WiFi si nadie lo pide explícitamente.
+        // Some devices filter Wi-Fi multicast unless someone explicitly asks for it.
         multicastLock = runCatching {
             wifi.createMulticastLock("ost-discovery").apply { setReferenceCounted(false); acquire() }
         }.getOrNull()
@@ -122,7 +122,7 @@ class ServiceBrowser(
         resolvingNow = false
     }
 
-    /** Servidores encontrados cuya dirección ya se conoce: nombre -> http://ip:puerto (en orden). */
+    /** Servers found whose address is already known: name -> http://ip:port (in order). */
     fun resolvedServices(): Map<String, String> =
         found.keys.mapNotNull { name -> resolved[name]?.let { name to it } }.toMap()
 
@@ -147,8 +147,8 @@ class ServiceBrowser(
         }
     }
 
-    /** Obtiene IP y puerto del servicio y devuelve su URL base (http://ip:puerto), o null. */
-    @Suppress("DEPRECATION") // resolveService sigue funcionando en todas las versiones.
+    /** Gets the service's IP and port and returns its base URL (http://ip:port), or null. */
+    @Suppress("DEPRECATION") // resolveService still works on every version.
     private fun resolve(info: NsdServiceInfo, callback: (String?) -> Unit) {
         val l = object : NsdManager.ResolveListener {
             override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
