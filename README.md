@@ -23,7 +23,7 @@ Other features:
 
 - Light or dark theme on phones (automatic, light or dark); the TV always uses the dark theme.
 - On TV: tab bar with arrow navigation, a single button to start, stop or repeat the test, and **Back** stops a running test.
-- No ads, no accounts and no data collection: results never leave the device.
+- No ads, no accounts and no data collection: results never leave the device. See the [privacy policy](PRIVACY.md).
 - Requires Android 10 or later.
 
 ## Download
