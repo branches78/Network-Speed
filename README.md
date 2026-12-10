@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Source-Code/app/src/main/res/drawable-xhdpi/tv_banner.png" alt="Network Speed" width="320">
+  <img src="Source-Code/docs/banner.png" alt="Network Speed" width="640">
 </p>
 
 # Network Speed
