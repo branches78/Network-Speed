@@ -26,7 +26,7 @@ android {
         resValues = true
     }
 
-    // Release signing: the keystore details are in Source-Code/keystore.properties
+    // Release signing: the keystore details are in keystore.properties (project root)
     // (not in git). See README.md, "Building" section.
     signingConfigs {
         if (keystoreProps != null) {
@@ -68,7 +68,7 @@ kotlin {
     }
 }
 
-// Copies the web UI (Source-Code/web: index.html + assets/) into the APK, under assets/web/.
+// Copies the web UI (web/: index.html + assets/) into the APK, under assets/web/.
 // This way the app always uses the same web version as the rest of the project, without duplicate files.
 // "downloading" (30 MB) and "upload" are excluded: the embedded server generates them in memory.
 val webDir = rootProject.projectDir.resolve("web")
@@ -78,13 +78,13 @@ val syncWebAssets by tasks.registering(Sync::class) {
         include("assets/**")
         exclude("**/*.eot", "**/*.ttf", "**/*.svg.gz")
     }
-    from(rootProject.projectDir.parentFile) { include("License.md") }
+    from(rootProject.projectDir) { include("License.md") }
     into(layout.buildDirectory.dir("generated/webAssets/web"))
 }
 
 tasks.named("preBuild") { dependsOn(syncWebAssets) }
 
-// Every built APK is copied to <repo>/Releases with a clear name:
+// Every built APK is copied to the Releases folder next to the project (outside the repository) with a clear name:
 //   Releases/Debug Releases/NetworkSpeed-<version>-debug.apk
 //   Releases/APK Releases/NetworkSpeed-<version>-release.apk
 val appVersion = android.defaultConfig.versionName
@@ -113,7 +113,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 }
 
-// The tests read the web UI directly from Source-Code/web.
+// The tests read the web UI directly from web/.
 tasks.withType<Test>().configureEach {
     systemProperty("webRoot", webDir.absolutePath)
 }
