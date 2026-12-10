@@ -1,55 +1,55 @@
 <p align="center">
-  <img src="Imagenes/network_speed_feature_graphic_1024x500.png" alt="Network Speed" width="640">
+  <img src="Source-Code/app/src/main/res/drawable-xhdpi/tv_banner.png" alt="Network Speed" width="320">
 </p>
 
 # Network Speed
 
-App de prueba de velocidad para **teléfonos Android** y **Android TV / Google TV**. Un solo APK para los dos, que en la TV se maneja entero con el control remoto.
+Speed test app for **Android phones** and **Android TV / Google TV**. A single APK for both, fully usable with the remote control on TV.
 
-Mide la velocidad de tu conexión a internet y también la de tu red local, entre dos equipos de tu casa u oficina, para saber si el cuello de botella está en internet o en el WiFi.
+It measures the speed of your internet connection and also of your local network, between two devices at home or at the office, so you can tell whether the bottleneck is the internet or the Wi-Fi.
 
-## Qué hace
+## What it does
 
-La app tiene tres pestañas: abajo en el teléfono y en un menú lateral en la TV.
+The app has four tabs: at the bottom on phones and in a bar at the top on TV.
 
-| Pestaña | Para qué sirve |
+| Tab | What it's for |
 | --- | --- |
-| **Internet** | Mide descarga, subida, ping y jitter contra los servidores de Cloudflare. |
-| **Servidor** | Convierte el teléfono o la TV en un servidor de pruebas para tu red local. Otros equipos miden contra él desde la app o desde cualquier navegador (`http://IP:8080`). Sigue activo en segundo plano y se apaga solo tras 15 minutos sin actividad. |
-| **Dispositivos** | Mide la velocidad entre este equipo y otro de la red. Encuentra solos los servidores de Network Speed de la red y recuerda los últimos usados. También acepta la dirección de un servidor OpenSpeedTest en Docker o NGINX (por ejemplo, `192.168.1.10:3000`). |
+| **Internet** | Measures download, upload, ping and jitter against Cloudflare's servers. |
+| **Server** | Turns the phone or TV into a test server for your local network. Other devices test against it from the app or from any browser (`http://IP:8080`). It keeps running in the background and shuts itself down after 15 minutes without activity. |
+| **Devices** | Measures the speed between this device and another one on the network. It finds Network Speed servers on the network on its own and remembers the last ones used. It also accepts the address of an OpenSpeedTest server on Docker or NGINX (for example, `192.168.1.10:3000`). |
+| **About** | App version, OpenSpeedTest credits and license, and privacy. |
 
-Otras características:
+Other features:
 
-- Interfaz en español e inglés, según el idioma del sistema.
-- En la TV: menú lateral con navegación por flechas, un único botón de iniciar, detener o repetir, y **Atrás** detiene la prueba en curso.
-- Sin anuncios, sin cuentas y sin recopilar datos: los resultados no salen del dispositivo.
-- Requiere Android 10 o superior.
+- Interface in English and Spanish, following the system language.
+- Light or dark theme on phones (automatic, light or dark); the TV always uses the dark theme.
+- On TV: tab bar with arrow navigation, a single button to start, stop or repeat the test, and **Back** stops a running test.
+- No ads, no accounts and no data collection: results never leave the device.
+- Requires Android 10 or later.
 
-## Descarga
+## Download
 
-El APK está en la carpeta [`Releases/`](Releases/):
+Download the APK from the [Releases](https://github.com/branches78/Network-Speed/releases) page:
 
-- `Releases/APK Releases/`: versiones firmadas para instalar.
-- `Releases/Debug Releases/`: versiones de prueba.
+- `NetworkSpeed-<version>-release.apk`: signed build to install.
+- `NetworkSpeed-<version>-debug.apk`: debug build.
 
-Para instalarlo en una TV, copia el APK con una memoria USB o con una app como *Downloader*, y permite la instalación desde fuentes desconocidas.
+To install it on a TV, copy the APK with a USB drive or with an app like *Downloader*, and allow installing from unknown sources.
 
-## Código fuente
+## Source code
 
-El proyecto Android está en [`Source-Code/`](Source-Code/). En su [README](Source-Code/README.md) se explican cómo compilar, la estructura del código y todos los atajos del control remoto.
+The Android project is in [`Source-Code/`](Source-Code/). Its [README](Source-Code/README.md) explains how to build it, the code structure and all the remote-control shortcuts.
 
 ```
-Imagenes/       logo, ícono, banner de TV e imagen para Google Play
-Releases/       APK compilados
-Source-Code/    proyecto Android (Kotlin) y la página de la prueba (web/)
+Source-Code/    Android project (Kotlin) and the test page (web/)
 ```
 
-## Créditos y licencia
+## Credits and license
 
-La prueba de velocidad usa el motor y la interfaz web de **[SpeedTest by OpenSpeedTest™](https://github.com/openspeedtest/Speed-Test)**, de Vishnu y colaboradores, publicados bajo licencia MIT. Este repositorio nació como un fork de ese proyecto. Su documentación original, que explica cómo alojar la página web en NGINX o Docker, está en [`Source-Code/web/README.md`](Source-Code/web/README.md).
+The speed test uses the engine and web interface of **[SpeedTest by OpenSpeedTest™](https://github.com/openspeedtest/Speed-Test)**, by Vishnu and contributors, released under the MIT license. This repository started as a fork of that project. Its original documentation, which explains how to host the web page on NGINX or Docker, is in [`Source-Code/web/README.md`](Source-Code/web/README.md).
 
-"OpenSpeedTest" es una marca de sus autores. Network Speed no es un producto oficial de OpenSpeedTest ni está respaldado por ellos.
+"OpenSpeedTest" is a trademark of its authors. Network Speed is not an official OpenSpeedTest product and is not endorsed by them.
 
-La pestaña Internet usa los servidores públicos de prueba de velocidad de Cloudflare (`speed.cloudflare.com`).
+The Internet tab uses Cloudflare's public speed test servers (`speed.cloudflare.com`).
 
-Licencia: MIT. Ver [`License.md`](License.md).
+License: MIT. See [`License.md`](License.md).

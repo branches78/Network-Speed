@@ -1,7 +1,9 @@
 .DS_Store
 
-# Keystore de firma: nunca se sube
+# Signing keystore: never committed
 Keystore/
 
-# Paquetes AAB para la Play Store: se suben a mano en la Play Console
-Releases/AAB Releases/
+# Only the source code goes to GitHub: images and builds (APK/AAB) stay local.
+# APKs are attached to each GitHub release; the AAB is uploaded in the Play Console.
+Imagenes/
+Releases/

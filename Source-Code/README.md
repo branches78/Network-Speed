@@ -1,91 +1,91 @@
-# Network Speed para Android y Android TV
+# Network Speed for Android and Android TV
 
-Una sola app (un solo APK) para teléfonos y Android TV / Google TV, que se puede usar entera con el control remoto. Identificador: `com.networkspeed.net`. Requiere Android 10 (API 29) o superior.
+A single app (a single APK) for phones and Android TV / Google TV, fully usable with the remote control. Application ID: `com.networkspeed.net`. Requires Android 10 (API 29) or later.
 
-La prueba usa el motor y el medidor de [SpeedTest by OpenSpeedTest™](https://github.com/openspeedtest/Speed-Test) (licencia MIT). Dentro de la app, la página original queda oculta y encima se dibuja la interfaz de la app, igual en TV y teléfono (solo cambia la distribución según la orientación): descarga, medidor original y carga; debajo, ping, jitter y las calidades de video (SD, HD, FHD, 2K, 4K y 8K, que se encienden según la descarga). No se ve el logo ni el nombre de OpenSpeedTest, y sus créditos (el pie de la página original) se muestran en la pestaña Acerca de. "OpenSpeedTest" es una marca de sus autores.
+The test uses the engine and gauge of [SpeedTest by OpenSpeedTest™](https://github.com/openspeedtest/Speed-Test) (MIT license). Inside the app, the original page is hidden and the app's own interface is drawn on top, the same on TV and phone (only the layout changes with the orientation): download, the original gauge and upload; below, ping, jitter and the video qualities (SD, HD, FHD, 2K, 4K and 8K, which light up according to the download speed). The OpenSpeedTest logo and name are not shown, and its credits (the original page footer) are shown in the About tab. "OpenSpeedTest" is a trademark of its authors.
 
-## Qué hace
+## What it does
 
-Cuatro pestañas: en el teléfono, en una barra abajo (en Acerca de se quita el logo de arriba, porque ya está en la página, y la pestaña usa ese espacio); en la TV, en una barra arriba con el logo a la derecha. En la TV, al cambiar de pestaña el contenido se desliza a la izquierda o a la derecha, como indica la guía de pestañas de Android TV.
+Four tabs: on the phone, in a bar at the bottom (in About the logo at the top is removed, since the page already shows it, and the tab uses that space); on TV, in a bar at the top with the logo on the right. On TV, switching tabs slides the content left or right, as the Android TV tabs guidelines suggest.
 
-| Pestaña | Para qué sirve |
+| Tab | What it's for |
 | --- | --- |
-| **Internet** | Mide la velocidad de internet con la misma interfaz y el mismo motor de OpenSpeedTest. El repositorio solo trae la versión para red local, así que la app sirve esa misma web desde el APK y la apunta a los servidores públicos de `speed.cloudflare.com`. |
-| **Servidor** | El teléfono o TV sirve la prueba en `http://IP:8080` (máximo 48 conexiones a la vez). Funciona como servicio con notificación: sigue activo aunque cambies de pestaña o salgas de la app, y se apaga solo tras 15 minutos sin actividad. |
-| **Dispositivos** | Mide contra otro equipo de la red, con la misma interfaz que la pestaña Internet (la página siempre es la del APK; solo las mediciones van al servidor). Muestra una sola lista de servidores disponibles: los que anuncia esta app (mDNS) y los usados antes que siguen respondiendo (se guardan los últimos 5), cada uno una vez y con su nombre. El propio dispositivo nunca aparece. También se puede escribir la dirección de un servidor Docker/NGINX (`192.168.1.10:3000`). |
-| **Acerca de** | Versión de la app, créditos de OpenSpeedTest, licencia MIT de OpenSpeedTest (se puede leer completa), aviso sobre los servidores de Cloudflare y privacidad. |
+| **Internet** | Measures the internet speed with the same OpenSpeedTest interface and engine. The repository only ships the local-network version, so the app serves that same web page from the APK and points it to the public `speed.cloudflare.com` servers. |
+| **Server** | The phone or TV serves the test at `http://IP:8080` (up to 48 connections at once). It runs as a service with a notification: it keeps running when you switch tabs or leave the app, and shuts itself down after 15 minutes without activity. |
+| **Devices** | Tests against another device on the network, with the same interface as the Internet tab (the page always comes from the APK; only the measurements go to the server). It shows a single list of available servers: the ones this app announces (mDNS) and previously used ones that still respond (the last 5 are saved), each once and with its name. The device itself never appears. You can also type the address of a Docker/NGINX server (`192.168.1.10:3000`). |
+| **About** | App version, OpenSpeedTest credits, OpenSpeedTest's MIT license (it can be read in full), a note about the Cloudflare servers, and privacy. |
 
-La app usa la fuente del sistema (Google Sans Flex, Google Sans Text o Google Sans si el dispositivo la trae; si no, Roboto o la que eligió el usuario) y, desde Android 12, los colores del sistema (Material You). En Android 10 y 11 usa su propia paleta azul.
+The app uses the system font (Google Sans Flex, Google Sans Text or Google Sans if the device has it; otherwise Roboto or the one the user picked) and, from Android 12 on, the system colors (Material You). On Android 10 and 11 it uses its own blue palette.
 
-En el teléfono, el botón de la esquina superior izquierda (debajo del logo) cambia el tema en este orden: automático (el del sistema), claro y oscuro. La elección se guarda. La TV siempre usa el tema oscuro. Los colores del tema claro están en `values-notnight/` y `values-notnight-v31/`.
+On the phone, the button in the top-left corner (below the logo) switches the theme in this order: automatic (the system's), light and dark. The choice is saved. The TV always uses the dark theme. The light theme colors are in `values-notnight/` and `values-notnight-v31/`.
 
-En las dos pruebas, en el centro del medidor hay un botón redondo que dice "Iniciar prueba", "Detener prueba" mientras corre y "Repetir prueba" al terminar (la velocidad en vivo se ve a los lados). Debajo de las calidades se indica el servidor (o el aviso si falló la conexión). Si se sale de la app o se cambia de pestaña, una prueba en curso se detiene.
+In both tests, the center of the gauge has a round button that says "Start test", "Stop test" while running and "Run test again" when finished (the live speed is shown on the sides). The server is shown below the qualities (or a warning if the connection failed). Leaving the app or switching tabs stops a running test.
 
-La web (`web/index.html` + `web/assets/`) se copia al APK al compilar, así que no hay archivos duplicados. La misma carpeta `web/` sirve para montar OpenSpeedTest en NGINX o Docker sin la app (ver su [README original](web/README.md)).
+The web page (`web/index.html` + `web/assets/`) is copied into the APK at build time, so there are no duplicate files. The same `web/` folder can be used to host OpenSpeedTest on NGINX or Docker without the app (see its [original README](web/README.md)).
 
-### Control remoto
+### Remote control
 
-- En la TV, la pestaña que tiene el control es la que queda abierta: Izquierda/Derecha en la barra cambian de pestaña (sin dar la vuelta en los extremos). Abajo (u OK) entra en el contenido y Arriba, desde el borde superior del contenido, vuelve a la barra.
-- Las dos pruebas (Internet y Dispositivos) se manejan igual: **OK** hace lo que dice el botón (iniciar, detener o repetir), **Play/Pausa** repite, **Arriba** va a la barra y **Abajo** a "Cambiar servidor" (prueba local).
-- Prueba de velocidad: el medidor y los datos van centrados en todo el alto disponible (en el teléfono, entre el logo y la barra de pestañas; en la TV, entre la barra de pestañas y el borde inferior), con el mismo tamaño en Internet y Dispositivos. En la prueba local, "Cambiar servidor" va encima de la página, en el borde de abajo: centrado con el teléfono en vertical y en la esquina inferior derecha en horizontal (teléfono girado o TV).
-- Prueba local en la TV: Abajo desde la pestaña llega al botón "Iniciar prueba"; **Abajo** o **Derecha** pasan a "Cambiar servidor". Desde ahí, Arriba o Izquierda vuelven a "Iniciar prueba" y Atrás sube a la pestaña.
-- Prueba local: cada 3 segundos se comprueba si el servidor responde. Si deja de responder dos veces seguidas, la prueba se cierra y se vuelve a la lista de servidores.
-- **Atrás**: con una prueba en curso, primero la detiene. En TV, desde el contenido (también desde "Cambiar servidor") vuelve a la pestaña de la barra; desde la barra, a la pestaña Internet, y desde Internet sale de la app. En el teléfono cierra la prueba local, después va a la pestaña Internet y después sale.
-- Abajo, Izquierda y Derecha no sacan el foco del contenido al llegar a un borde.
-- Cuadro de la dirección (TV): se selecciona sin escribir; **OK** abre el teclado, **Atrás** lo cierra y **Derecha** va a "Medir".
-- En la lista de servidores, una pulsación larga de **OK** quita un servidor guardado.
+- On TV, the tab that has focus is the open one: Left/Right on the bar switch tabs (without wrapping around at the ends). Down (or OK) enters the content, and Up, from the top edge of the content, goes back to the bar.
+- Both tests (Internet and Devices) work the same way: **OK** does what the button says (start, stop or repeat), **Play/Pause** repeats, **Up** goes to the bar and **Down** to "Change server" (local test).
+- Speed test: the gauge and the data are centered in all the available height (on the phone, between the logo and the tab bar; on TV, between the tab bar and the bottom edge), with the same size in Internet and Devices. In the local test, "Change server" sits over the page at the bottom edge: centered with the phone in portrait and in the bottom-right corner in landscape (rotated phone or TV).
+- Local test on TV: Down from the tab reaches the "Start test" button; **Down** or **Right** move to "Change server". From there, Up or Left go back to "Start test" and Back goes up to the tab.
+- Local test: every 3 seconds the app checks whether the server responds. If it fails to respond twice in a row, the test closes and the app goes back to the server list.
+- **Back**: with a test running, it stops it first. On TV, from the content (also from "Change server") it goes back to the tab on the bar; from the bar, to the Internet tab; and from Internet it exits the app. On the phone it closes the local test, then goes to the Internet tab, then exits.
+- Down, Left and Right don't move focus out of the content at an edge.
+- Address box (TV): it is selected without typing; **OK** opens the keyboard, **Back** closes it and **Right** goes to "Test".
+- In the server list, a long press of **OK** removes a saved server.
 
-## Estructura
+## Structure
 
 ```
 Source-Code/
   app/src/main/java/com/networkspeed/net/
-    MainActivity.kt      pestañas, márgenes de cámara/barras, teclas del remoto
-    NavBar.kt            barra de pestañas (abajo en el teléfono, arriba con píldora deslizante en la TV)
-    Tabs.kt              pestañas Internet, Servidor y Dispositivos
-    AboutTab.kt          pestaña Acerca de (versión, licencias, créditos)
-    AppTheme.kt          tema del teléfono: automático, claro u oscuro
-    AppFont.kt           fuente del sistema (Google Sans si el dispositivo la trae)
-    PageColors.kt        colores de la app aplicados a la página de OpenSpeedTest
-    InternetTest.kt      web del APK, servidores de Cloudflare, ajustes de la página y del medidor
-    ServerService.kt     modo servidor en primer plano (notificación, WifiLock)
-    SpeedTestView.kt     la prueba de velocidad (misma vista para internet y red local)
-    SpeedTestServer.kt   servidor HTTP/1.1 propio: /, /downloading, /upload, CORS
-    Discovery.kt         anuncio y búsqueda mDNS (NsdManager)
-    Util.kt              utilidades y servidores recientes
-  app/src/main/res/layout/             interfaz de teléfono
-  app/src/main/res/layout-television/  interfaz de TV
-  app/src/test/...                     pruebas JUnit (corren en el PC)
-  web/                                 la web original de OpenSpeedTest (index.html, assets/, downloading, upload)
+    MainActivity.kt      tabs, camera/bar insets, remote-control keys
+    NavBar.kt            tab bar (bottom on the phone, top with a sliding pill on TV)
+    Tabs.kt              Internet, Server and Devices tabs
+    AboutTab.kt          About tab (version, licenses, credits)
+    AppTheme.kt          phone theme: automatic, light or dark
+    AppFont.kt           system font (Google Sans if the device has it)
+    PageColors.kt        app colors applied to the OpenSpeedTest page
+    InternetTest.kt      APK web page, Cloudflare servers, page and gauge tweaks
+    ServerService.kt     foreground server mode (notification, WifiLock)
+    SpeedTestView.kt     the speed test (same view for the internet and the local network)
+    SpeedTestServer.kt   custom HTTP/1.1 server: /, /downloading, /upload, CORS
+    Discovery.kt         mDNS announcing and discovery (NsdManager)
+    Util.kt              utilities and recent servers
+  app/src/main/res/layout/             phone UI
+  app/src/main/res/layout-television/  TV UI
+  app/src/test/...                     JUnit tests (run on the PC)
+  web/                                 the original OpenSpeedTest web page (index.html, assets/, downloading, upload)
 ```
 
-## Compilar
+## Building
 
-Requisitos: Android SDK 36 y un JDK 17 o 21. (El JBR 25 de Android Studio no sirve para Gradle 8.14.)
+Requirements: Android SDK 36 and JDK 17 or 21. (Android Studio's JBR 25 doesn't work with Gradle 8.14.)
 
 ```powershell
 cd Source-Code
 $env:JAVA_HOME = "$env:USERPROFILE\.jdks\jbr-21.0.11"
-.\gradlew assembleDebug          # deja el APK en Releases\Debug Releases\
-.\gradlew testDebugUnitTest      # pruebas
+.\gradlew assembleDebug          # puts the APK in Releases\Debug Releases\ (local, not in git)
+.\gradlew testDebugUnitTest      # tests
 ```
 
-La versión debug se llama "Network Speed Debug" y usa el paquete `com.networkspeed.net.debug`, así que se puede instalar junto a la versión release.
+The debug build is called "Network Speed Debug" and uses the `com.networkspeed.net.debug` package, so it can be installed next to the release build.
 
-`.\gradlew assembleRelease` deja el APK firmado en `Releases\APK Releases\`. Para firmarlo hace falta un archivo `Source-Code/keystore.properties` (no se sube a git) con los datos de tu keystore:
+`.\gradlew assembleRelease` puts the signed APK in `Releases\APK Releases\`. Signing needs a `Source-Code/keystore.properties` file (not committed to git) with your keystore details:
 
 ```properties
-storeFile=C:/ruta/a/network-speed-release.jks
+storeFile=C:/path/to/network-speed-release.jks
 storePassword=...
 keyAlias=network-speed
 keyPassword=...
 ```
 
-Sin ese archivo, `assembleRelease` se detiene con un aviso. Guarda la keystore y sus contraseñas en un lugar seguro: Google Play exige la misma clave para todas las actualizaciones. Los APK se llaman `NetworkSpeed-<versión>-debug.apk` / `-release.apk`. Las imágenes del logo (ícono, banner de TV e imagen para la ficha de Google Play) están en `Imagenes/`, en la raíz del repositorio.
+Without that file, `assembleRelease` stops with a message. Keep the keystore and its passwords somewhere safe: Google Play requires the same key for every update. The APKs are named `NetworkSpeed-<version>-debug.apk` / `-release.apk`.
 
-También se puede abrir la carpeta `Source-Code/` directamente en Android Studio.
+You can also open the `Source-Code/` folder directly in Android Studio.
 
-## Limitaciones conocidas
+## Known limitations
 
-- La pestaña Internet depende de los endpoints públicos de Cloudflare (`/__down` y `/__up`). Si cambian, hay que ajustar `InternetTest.kt`.
-- Los resultados en un navegador o WebView son aproximados. OpenSpeedTest aplica una compensación del 4 %.
+- The Internet tab depends on Cloudflare's public endpoints (`/__down` and `/__up`). If they change, `InternetTest.kt` needs to be updated.
+- Results in a browser or WebView are approximate. OpenSpeedTest applies a 4 % compensation.
